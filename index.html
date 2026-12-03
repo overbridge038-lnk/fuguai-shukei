@@ -72,6 +72,11 @@ label.fld{display:block;margin:8px 0;font-size:13px}label.fld input{width:100%;m
 .phs{display:flex;flex-wrap:wrap;gap:8px}.phs .ph{width:150px;height:112px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;background:#f1f5f9;cursor:zoom-in}.phs .ph.na{cursor:default}
 .cam{font-size:11px;color:#475569;background:#f1f5f9;border-radius:6px;padding:0 4px}.warn{color:#b45309;background:#fffbeb;border-radius:8px;padding:6px 10px}
 #dlgPhoto{max-width:96vw;padding:0;border:0;background:#000}#dlgPhoto img{display:block;max-width:96vw;max-height:88vh;margin:auto}#dlgPhoto button{position:absolute;right:6px;top:6px;font-size:20px;padding:4px 12px}
+
+.dcols{display:flex;gap:16px;align-items:flex-start}.dmain{flex:1;min-width:0}.dpics{flex:0 0 310px;position:sticky;top:0}.dpics h4{margin:0 0 6px;font-size:13px}.dpics h4 small{font-weight:400;color:#64748b;margin-left:6px}.dpics.none{color:#94a3b8;font-size:13px;border:2px dashed #e2e8f0;border-radius:10px;padding:14px;text-align:center}
+.dpics .phs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dpics .phs .ph{width:100%;height:100px}.dpics .phs .ph:first-child{grid-column:1/3;height:170px}.dpics .phs .ph:first-child:nth-last-child(2n+0){}
+.dmain h3{margin-top:0}@media(max-width:760px){.dcols{flex-direction:column-reverse}.dpics{flex:none;width:100%;position:static}}
+#dlgPhoto .zn{top:50%;transform:translateY(-50%);font-size:26px;padding:10px 14px}#dlgPhoto .zn.l{left:6px;right:auto}#dlgPhoto .zn.r{right:6px}#phNo{position:absolute;left:10px;top:10px;color:#fff;background:rgba(0,0,0,.55);padding:2px 10px;border-radius:8px}
 @media print{body{background:#fff;padding:0}.filters,header .hbtn,.qb,.ctl select,details,#toast{display:none}.card{box-shadow:none;border:1px solid #e2e8f0;break-inside:avoid}}
 @media(max-width:700px){body{padding:8px}.card{padding:12px}.hl{width:80px}}
 </style>
@@ -112,7 +117,7 @@ label.fld{display:block;margin:8px 0;font-size:13px}label.fld input{width:100%;m
 <dialog id="dlgUp"><div class="dh"><h3>📤 Excelで追加・上書き</h3><button data-close="dlgUp">✕</button></div><div class="db" id="upBody"></div>
 <div class="df"><span id="upKeyRow" style="display:none">更新の合言葉 <input type="password" id="upKey" name="fg-upkey" autocomplete="new-password"></span><button class="btn" data-close="dlgUp">やめる</button><button class="btn pri" id="upGo" style="display:none"></button></div></dialog>
 
-<dialog id="dlgPhoto"><button data-close="dlgPhoto">✕ とじる</button><img id="phBig" alt="不具合写真"></dialog>
+<dialog id="dlgPhoto"><button data-close="dlgPhoto">✕ とじる</button><img id="phBig" alt="不具合写真"><button id="phPrev" class="zn l" data-zn="-1">◀</button><button id="phNext" class="zn r" data-zn="1">▶</button><span id="phNo"></span></dialog>
 <dialog id="dlgDetail"><div class="dh"><h3>不具合の詳細</h3><button data-close="dlgDetail">✕</button></div><div class="db" id="dlgDetailBody"></div></dialog>
 
 <dialog id="dlgSet"><div class="dh"><h3>⚙ 設定（みんなで共有するための準備）</h3><button data-close="dlgSet">✕</button></div><div class="db">
@@ -531,7 +536,7 @@ return {
  * ============================================================ */
 (function () {
 'use strict';
-var VER = 'ver2026-12-03c';
+var VER = 'ver2026-12-03d';
 var C = FG.CONFIG;
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -1001,15 +1006,20 @@ function render() {
 }
 
 /* ---------- 詳細 ---------- */
+function showZoom(d) {
+  var n = S.zl.length; S.zi = (S.zi + d + n) % n; $('phBig').src = S.zl[S.zi];
+  $('phNo').textContent = n > 1 ? (S.zi + 1) + ' / ' + n : ''; $('phPrev').style.display = $('phNext').style.display = n > 1 ? '' : 'none';
+}
 function openDetail(key) {
   var r = S.recs.filter(function (x) { return FG.keyOf(x) === key; })[0]; if (!r) return;
   var st = FG.actState(r);
   function row(a, b) { return '<tr><th>' + a + '</th><td>' + esc(b).replace(/\n/g, '<br>') + '</td></tr>'; }
   var same = S.recs.filter(function (x) { return x.pn === r.pn && FG.keyOf(x) !== key; });
-  $('dlgDetailBody').innerHTML = '<h3>' + esc(r.cust) + '　' + esc(r.pn) + '</h3><p><span class="m4t" style="background:' + (M4C[r.m4] || '#999') + '">' + esc(r.m4) + '</span> <span class="dot" style="background:' + STC[st.s] + '"></span> ' + STN[st.s] + '　' + FG.daysSince(r.d, S.today) + '日経過</p><table class="det">' +
+  var info = '<h3>' + esc(r.cust) + '　' + esc(r.pn) + '</h3><p><span class="m4t" style="background:' + (M4C[r.m4] || '#999') + '">' + esc(r.m4) + '</span> <span class="dot" style="background:' + STC[st.s] + '"></span> ' + STN[st.s] + '　' + FG.daysSince(r.d, S.today) + '日経過</p><table class="det">' +
     row('発生日', r.d) + row('流出先', r.dest) + row('区分', r.kbn) + row('責任部署', r.dept) + row('不具合内容', r.content) + row('発生要因', r.cause) + row('発生対策', r.causeAct) + row('流出要因', r.out) + row('流出対策', r.outAct) + row('対策書', r.doc) + '</table>' +
-    (r.ph && r.ph.length ? '<h4>📷 不具合写真（' + r.ph.length + '枚。タップで拡大）</h4><div class="phs">' + photoThumbs(r, 'ph') + '</div>' : '<p class="hint">📷 写真はまだありません（Excelの N〜R列 に貼って登録すると出ます）</p>') +
     (same.length ? '<h4>🔁 同じ品番の他の不具合（' + same.length + '件）</h4><ul>' + same.map(function (x) { return '<li>' + esc(x.d) + '　' + esc(x.content) + '</li>'; }).join('') + '</ul>' : '');
+  var pics = r.ph && r.ph.length ? '<div class="dpics"><h4>📷 不具合写真（' + r.ph.length + '枚）<small>タップで大きく</small></h4><div class="phs">' + photoThumbs(r, 'ph') + '</div></div>' : '<div class="dpics none">📷 写真なし<br><small>Excelの N〜R列 に貼って登録すると、ここに出ます</small></div>';
+  $('dlgDetailBody').innerHTML = '<div class="dcols"><div class="dmain">' + info + '</div>' + pics + '</div>';
   $('dlgDetail').showModal(); hydrate($('dlgDetailBody'));
 }
 
@@ -1146,7 +1156,8 @@ document.addEventListener('click', function (e) {
     return;
   }
   var hb = t.closest('[data-hot]'); if (hb) { S.hot = hb.dataset.hot; $('hotsec').innerHTML = '<div class="hd"><h2>🔥 先週の不具合　<small>旬な不具合（絞り込みに関係なく全データから）</small></h2></div>' + hotHtml(); hydrate($('hotsec')); return; }
-  var z = t.closest('[data-zoom]'); if (z && z.classList.contains('ld')) { $('phBig').src = z.src; $('dlgPhoto').showModal(); return; }
+  var z = t.closest('[data-zoom]'); if (z && z.classList.contains('ld')) { S.zl = Array.prototype.filter.call(z.parentNode.querySelectorAll('img.ld'), function (i) { return i.src; }).map(function (i) { return i.src; }); S.zi = S.zl.indexOf(z.src); showZoom(0); $('dlgPhoto').showModal(); return; }
+  var zn = t.closest('[data-zn]'); if (zn) { showZoom(+zn.dataset.zn); return; }
   var o = t.closest('[data-open]'); if (o) { openDetail(o.dataset.open); return; }
   var c = t.closest('[data-clr]'); if (c) { if (c.dataset.clr === '*') S.F = {}; else delete S.F[c.dataset.clr]; render(); return; }
   var q = t.closest('[data-q]'); if (q) { quick(q.dataset.q); return; }
