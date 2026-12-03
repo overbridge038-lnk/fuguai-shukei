@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>不具合集計ダッシュボード</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;margin:0;padding:16px;background:#f1f5f9;color:#0f172a;font-size:14px}
+.container{max-width:1280px;margin:0 auto}
+header{background:#0f172a;color:#fff;padding:18px 22px;border-radius:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+header h1{margin:0;font-size:20px;letter-spacing:.04em}
+.meta{font-size:12px;color:#94a3b8;margin-top:4px}.meta b{color:#e2e8f0}
+.hbtn{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stat{background:rgba(255,255,255,.1);padding:6px 16px;border-radius:10px;text-align:center}.stat b{font-size:22px;color:#60a5fa;display:block;line-height:1.1}.stat span{font-size:11px;color:#cbd5e1}
+.btn{border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer;min-height:44px}
+.btn:hover{background:#f1f5f9}.btn.pri{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:700}.btn.pri:hover{background:#1d4ed8}
+header .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}header .btn.pri{background:#2563eb}
+.prog{display:none;margin:0 0 12px;padding:8px 12px;background:#fff;border-radius:10px;font-size:13px}.prog .pbar{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;margin-bottom:4px}.prog .pbar i{display:block;height:100%;background:#2563eb;transition:width .3s}
+.prog.ok .pbar i{background:#16a34a}.prog.ng .pbar i{background:#dc2626}.prog.ng{color:#b91c1c}
+.card{background:#fff;border-radius:14px;padding:16px 20px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px}
+.card.first{border:2px dashed #93c5fd}
+.card h2{margin:0 0 10px;font-size:16px;color:#1e293b}.card h2 small{font-weight:400;color:#64748b;font-size:12px}
+h3{font-size:14px;margin:18px 0 6px}
+.filters{position:sticky;top:0;z-index:5;background:#fff;border-radius:14px;padding:10px 16px;box-shadow:0 2px 6px rgba(0,0,0,.1);margin-bottom:14px}
+.frow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.frow label{font-size:12px;color:#475569;display:flex;align-items:center;gap:4px}
+select,input[type=date],input[type=search],input[type=password],input[type=text],input[type=url]{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;max-width:100%;min-height:40px;background:#fff}
+.qb button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:7px 10px;margin-right:4px;cursor:pointer;font-size:12px;min-height:36px}
+.chips{margin-top:8px}.chip{display:inline-block;background:#dbeafe;color:#1d4ed8;border-radius:14px;padding:5px 11px;margin:2px 6px 2px 0;font-size:12px;cursor:pointer}.chip.clr{background:#f1f5f9;color:#475569}
+.fc{font-size:12px;color:#64748b;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;background:#f8fafc}.kpi .num{font-size:30px;font-weight:800;line-height:1.1}.kpi .num small{font-size:13px;font-weight:600;margin-left:2px}
+.kpi .lbl{font-size:13px;font-weight:700;margin-top:2px}.kpi .sub{font-size:11px;color:#64748b;margin-top:2px}
+.kpi.bad{background:#fef2f2;border-color:#fca5a5}.kpi.bad .num{color:#dc2626}.kpi.warn{background:#fffbeb;border-color:#fcd34d}.kpi.warn .num{color:#b45309}.kpi.good{background:#f0fdf4;border-color:#86efac}.kpi.good .num{color:#16a34a}
+.m4bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:12px;background:#e2e8f0}.m4bar i{display:block;cursor:pointer}
+.m4leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;margin:6px 0;color:#334155}.m4leg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.ctl{margin-bottom:6px;font-size:13px}.hint{color:#64748b;font-size:12px}
+.chart{width:100%;height:auto;display:block}
+.insight{background:#f0f9ff;border-left:4px solid #2563eb;padding:8px 12px;border-radius:6px;font-size:13px;margin:8px 0 0}
+.empty{color:#94a3b8;text-align:center;padding:20px}.ok{color:#15803d}.bad{color:#dc2626}
+.mwrap{overflow:auto;max-height:520px;border:1px solid #e2e8f0;border-radius:8px}
+table{border-collapse:collapse;font-size:12px}
+.mx th,.mx td{border:1px solid #e2e8f0;padding:5px 7px;text-align:center}.mx th{background:#f8fafc;cursor:pointer;white-space:nowrap}
+.mx .sticky{position:sticky;left:0;background:#f8fafc;text-align:left;z-index:1}.mx thead th{position:sticky;top:0;z-index:2}.mx thead .sticky{z-index:3}
+.mx th.vh{height:120px;vertical-align:bottom;padding:4px 2px}.mx th.vh span{writing-mode:vertical-rl;display:inline-block;max-height:112px;overflow:hidden}
+.mx td.c{cursor:pointer;font-weight:700}.mx td.z{color:#cbd5e1}.mx .tot{background:#f1f5f9;font-weight:800}
+.colhd{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:12px;font-weight:700;color:#475569;text-align:center;margin-bottom:2px}
+.rel .nd:hover rect{stroke-width:3}
+.hbs{margin:8px 0}.hb{display:flex;align-items:center;gap:8px;margin:5px 0}.hl{width:120px;font-size:12px;cursor:pointer;text-align:right;flex:none}.hbar{display:flex;height:24px;border-radius:5px;overflow:hidden;min-width:20px}.hbar i{color:#fff;font-size:12px;font-style:normal;text-align:center;line-height:24px;cursor:pointer;min-width:18px}
+.tw{overflow:auto;border:1px solid #e2e8f0;border-radius:8px}
+.lst{width:100%}.lst th,.lst td{padding:7px 9px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}.lst th{background:#f8fafc;white-space:nowrap;position:sticky;top:0}.lst tbody tr{cursor:pointer}.lst tbody tr:hover td{background:#f1f5f9}
+.lst tr.late td{background:#fef2f2}.nw{white-space:nowrap}.ct{text-align:center!important}
+.m4t{color:#fff;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:700}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
+dialog{border:none;border-radius:14px;padding:0;max-width:min(960px,96vw);width:96vw;box-shadow:0 10px 40px rgba(0,0,0,.3)}dialog::backdrop{background:rgba(15,23,42,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#0f172a;color:#fff;border-radius:14px 14px 0 0}.dh h3{margin:0;font-size:15px}.dh button{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+.db{padding:14px 18px;max-height:72vh;overflow:auto}.df{padding:10px 18px;border-top:1px solid #e2e8f0;display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.steps{padding-left:20px}.steps li{margin-bottom:12px}
+.drop{border:2px dashed #94a3b8;border-radius:12px;padding:22px;text-align:center;color:#475569;margin-top:6px;cursor:pointer}.drop.on{background:#eff6ff;border-color:#2563eb}
+#upFile{display:none}
+.sum{display:flex;gap:10px;margin-bottom:10px}.sum div{flex:1;border:1px solid #e2e8f0;border-radius:10px;padding:8px;text-align:center;font-size:12px}.sum b{display:block;font-size:24px}.sum .g b{color:#16a34a}.sum .y b{color:#b45309}.sum .r{background:#fef2f2;border-color:#fca5a5}.sum .r b{color:#dc2626}
+.u-err td{background:#fef2f2}.u-upd td{background:#fffbeb}
+.det{width:100%}.det th{width:92px;background:#f8fafc;text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #e2e8f0;font-size:12px}.det td{padding:6px 8px;border-bottom:1px solid #e2e8f0;font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;font-size:14px}.toast.on{opacity:1;transform:translate(-50%,0)}
+details.tps{background:#fff;border-radius:14px;padding:12px 20px;margin-bottom:14px}details.tps summary{cursor:pointer;font-weight:700}details.tps li{margin:4px 0}
+footer{color:#94a3b8;font-size:11px;text-align:center;padding:8px}
+label.fld{display:block;margin:8px 0;font-size:13px}label.fld input{width:100%;margin-top:3px}
+@media print{body{background:#fff;padding:0}.filters,header .hbtn,.qb,.ctl select,details,#toast{display:none}.card{box-shadow:none;border:1px solid #e2e8f0;break-inside:avoid}}
+@media(max-width:700px){body{padding:8px}.card{padding:12px}.hl{width:80px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div><h1>不具合集計ダッシュボード</h1><div class="meta" id="hmeta"></div></div>
+  <div class="hbtn">
+    <div class="stat"><b id="hcount">0</b><span>総件数</span></div>
+    <button class="btn" data-act="refresh">🔄 今すぐ更新</button>
+    <button class="btn" data-act="dldata">📥 Excelでダウンロード</button>
+    <button class="btn pri" data-act="upload">📤 Excelで追加・上書き</button>
+    <button class="btn" data-act="hist">🕘 履歴</button>
+    <button class="btn" data-act="settings">⚙ 設定</button>
+  </div>
+</header>
+<div id="prog" class="prog"></div>
+<div class="filters"><div id="filters"></div><div class="fc" id="fcount"></div></div>
+<div id="main"></div>
+<details class="tps"><summary>📘 このツールの使いかたと、TPSの考え方</summary>
+<ol>
+<li><b>見る</b>：誰でもこのページを開くだけ。画面上の絞り込み・図のタップで、見たい断面に切り替えられます。</li>
+<li><b>足す</b>：「📥 Excelでダウンロード」→ 一番下に行を足す → 「📤 Excelで追加・上書き」。同じ「発生日・顧客・品番・内容」の行は上書き、新しい行は追加（標準作業）。</li>
+</ol>
+<ul>
+<li><b>見える化</b>：件数の棒・パレートの累積線・止まっている件の赤表示で、ひと目で重点がわかる。</li>
+<li><b>自働化（アンドン）</b>：対策が止まったまま30日を超えた件、管理図の上限を超えた月は赤で知らせる。</li>
+<li><b>ポカヨケ</b>：日付・4M・区分・重複をチェックし、エラー行は登録しない。Excelはプルダウンで選ぶ。他の人が先に更新していたら、上書きせず最新で確認し直す。</li>
+<li><b>入力は一度だけ</b>：Excelに足すだけ。画面に転記しない。元の版には「履歴」でいつでも戻せる。</li>
+<li><b>なぜなぜ（連関図）</b>：不具合→発生要因→流出要因をつなぎ、「検査・確認をすり抜けた」割合を数字にする。</li>
+<li><b>QC七つ道具</b>：パレート図／層別（マトリクス）／管理図（c管理図）／連関図／ヒストグラム的な推移／チェックシート（Excel）。</li>
+<li><b>ネットが切れても</b>：最後に受け取った表をこの端末に覚えているので、そのまま見られます。</li>
+</ul></details>
+<footer>不具合集計ダッシュボード <span id="ver"></span>　／　外部の部品・通信は使っていません（共有のGAS通信だけ）</footer>
+</div>
+
+<dialog id="dlgUp"><div class="dh"><h3>📤 Excelで追加・上書き</h3><button data-close="dlgUp">✕</button></div><div class="db" id="upBody"></div>
+<div class="df"><span id="upKeyRow" style="display:none">更新の合言葉 <input type="password" id="upKey" autocomplete="off"></span><button class="btn" data-close="dlgUp">やめる</button><button class="btn pri" id="upGo" style="display:none"></button></div></dialog>
+
+<dialog id="dlgDetail"><div class="dh"><h3>不具合の詳細</h3><button data-close="dlgDetail">✕</button></div><div class="db" id="dlgDetailBody"></div></dialog>
+
+<dialog id="dlgSet"><div class="dh"><h3>⚙ 設定（みんなで共有するための準備）</h3><button data-close="dlgSet">✕</button></div><div class="db">
+<p class="hint">GAS（Googleドライブ）の準備は README の手順どおり。URLを空のままにすると、この端末だけで使えます。</p>
+<label class="fld">GASのURL（…/exec）<input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label class="fld">閲覧の合言葉（この端末に保存されます）<input type="password" id="sKey" autocomplete="off"></label>
+<label><input type="checkbox" id="sAuto"> 自動で新しい版を確認する（起動時・ネットにつながった時・10分ごと）</label>
+<p id="sMsg"></p></div><div class="df"><button class="btn" id="sTest">つながるか試す</button><button class="btn pri" id="sSave">保存して受け取る</button></div></dialog>
+
+<dialog id="dlgHist"><div class="dh"><h3>🕘 版の履歴</h3><button data-close="dlgHist">✕</button></div><div class="db" id="histBody"></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+/* ============================================================
+ * 不具合集計ツール core（画面に依存しない部分）
+ * ・Excelの読み書き（外部部品なし）
+ * ・入力チェック（ポカヨケ）／追加・上書き
+ * ・集計・判定ルール（CONFIG：現場が自分で直せる）
+ * ============================================================ */
+var FG = (function () {
+'use strict';
+
+/* ---------- 現場が直せる設定（ここだけ直せば判定が変わる） ---------- */
+var CONFIG = {
+  OLD_DAYS: 30,          // 対策が止まったままこの日数を超えたら赤（アンドン）
+  PARETO_TOP: 10,        // パレート図に出す項目数（残りは「その他」）
+  LINK_MIN: 2,           // 連関図でこの件数未満の矢印は出さない
+  FIELDS_4M: ['人', '設備', '物', '方法', 'その他'],
+  KBN: ['内製', '外製'],
+  // 発生要因の文面 → 原因カテゴリ（1件が複数に当てはまってよい）
+  CAUSE_RULES: [
+    ['調査中・未特定', /調査中|調査段階|回答待ち|現品届き次第|調査を実施予定|作業確認.*予定|詳細不明|詳細は/],
+    ['素材・支給品起因', /素材|支給|入荷|剥離品/],
+    ['槽内凝集・前処理', /凝集|電着槽|塗料槽|残液|液残り|前処理|脱脂槽|処理液|ヤニ/],
+    ['設備・治具・ハンガー', /設備|コンベア|ハンガー|治具|ポカヨケ|計量器|結露|天井|水滴|劣化|ズレ|落下|ペンダント|ペイントマーカー|キャップを付け/],
+    ['手順・標準の不備', /手順|標準|帳票|決め事|指導していな|周知|展開されていない|引継ぎ|エビデンス|風化|仕様/],
+    ['確認・照合の抜け/思い込み', /思い込み|照合|確認.*(しな|せず|未|ない)|読み違|読み間違|見間違|取り間違|付け間違|忘れ|間違え|誤っ|誤組|テレコ|飛び/],
+    ['端数・異常品の管理不足', /端数|異常品|管理(不足|が|できて|出来て)|ずさん|混在|混載|段積み|置場|置き場|隣同士|不良品を良品|良品と同一|修正道具/],
+    ['作業中断・人の変化', /中断|離席|応援|新人|習熟|カンコツ|変化点|手待ち|休憩|作業者変更/]
+  ],
+  // 流出要因の文面 → 流出カテゴリ
+  OUT_RULES: [
+    ['検査の見逃し・見落とし', /見逃|見落|しっかり見|見ていな|行き届|疎か|目を切|集中|拭き漏れ|手が早/],
+    ['検査範囲・ポイント不備', /ポイント|範囲|孔内|内部|全面|全周|片面|検査対象|織り込|見方|側面|端部|部位|事象面|両面/],
+    ['確認・照合の未実施', /確認(を|が)?(して)?(い)?(な|せず|怠|出来て|できて|漏れ)|照合|未実施|行っていな|実施していな|チェック.*(出来|できて|実施|行われ)|員数管理/],
+    ['思い込み・自己判断', /思い込|効率優先|自己判断|異常と(思|捉)|認識していな|判断ミス|良品判/],
+    ['遡り確認なし・作業中断', /中断|遡り|離席/],
+    ['教育・指導不足', /教育|指導を受け|知らな|習熟|標準類不備|ルール不遵守|守られ|守っていな/],
+    ['検査後の発生・検出困難', /検査後|検査時は|検出不可|気付けな|気付かな|気付いていな|発生に気付/],
+    ['環境・道具立て', /照度|狭場|道具立て|環境|置き方|表示|タブレット|照合できるものがな/],
+    ['調査中・未特定', /調査中|詳細|回答待ち|仕入先調査|製造調査/]
+  ],
+  // 対策の文面 → 進み具合（目安）
+  PENDING_RE: /^[\s（(]*(調査中|検討中|要因特定|要因調査|要検討|回答待ち|現品届き次第|発生区特定後|調査後|現在協議中|回答内容を踏まえ|調査結果を基|作業確認を実施予定|製造調査|仕入先調査|製造：調査中|製造：検討中|業務部立案中|立案中|対策状況確認前)/,
+  TEMP_RE: /暫定|[（(](案|提案|検討|要検討)[）)]|提案|トライ|試行|検討します|（案）/
+};
+
+var COLS = ['発生日', '顧客名', '品番', '流出先', '区分', '責任部署', '不具合内容', '4M', '発生要因', '発生対策', '流出要因', '流出対策', '対策書'];
+var KEYS = ['d', 'cust', 'pn', 'dest', 'kbn', 'dept', 'content', 'm4', 'cause', 'causeAct', 'out', 'outAct', 'doc'];
+var ALIAS = {
+  d: ['発生日', '日付', '発生年月日'], cust: ['顧客名', '顧客', '客先'], pn: ['品番', '部品番号', 'partnumber', 'pn'],
+  dest: ['流出先'], kbn: ['区分'], dept: ['責任部署', '部署'], content: ['不具合内容', '内容', '不具合'],
+  m4: ['4m'], cause: ['発生要因'], causeAct: ['発生対策'], out: ['流出要因'], outAct: ['流出対策'], doc: ['対策書']
+};
+
+/* ---------- 文字の整え ---------- */
+function nfkc(s) { return String(s == null ? '' : s).normalize('NFKC'); }
+function t1(s) { return nfkc(s).replace(/[\s　]+/g, ' ').trim(); }          // 1行の文字（顧客名など）
+function tl(s) { return String(s == null ? '' : s).replace(/\r\n?/g, '\n').trim(); } // 長い文（改行は残す）
+function pnNorm(s) { return nfkc(s).replace(/[\s　]+/g, '').replace(/[‐‑–—ー－]/g, '-').replace(/_+$/, ''); }
+function hdrNorm(s) { return nfkc(s).replace(/[\s　]+/g, '').toLowerCase(); }
+function ymd(y, m, d) { return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); }
+function parseDate(v) {
+  var s = String(v == null ? '' : v).trim(); if (!s) return null;
+  if (/^\d+(\.\d+)?$/.test(s)) {
+    var n = parseFloat(s);
+    if (n > 20000 && n < 80000) { var dt = new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 864e5); return ymd(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()); }
+    return null;
+  }
+  var m = /(\d{4})\s*[-\/.年]\s*(\d{1,2})\s*[-\/.月]\s*(\d{1,2})/.exec(nfkc(s)); if (!m) return null;
+  var y = +m[1], mo = +m[2], d = +m[3];
+  var chk = new Date(Date.UTC(y, mo - 1, d));
+  if (chk.getUTCFullYear() !== y || chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== d) return null;
+  return ymd(y, mo, d);
+}
+function contentBase(c) { return String(c || '').replace(/[（(].*?[）)]/g, '').trim() || String(c || ''); }
+function keyOf(r) { return r.d + '|' + r.cust + '|' + r.pn + '|' + r.content; }
+function fix(r) { r.cb = contentBase(r.content); return r; }
+
+/* ---------- ZIP（読み：無圧縮/deflate、書き：無圧縮） ---------- */
+var CRC = (function () { var t = [], c, n, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { var c = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function u8(s) { return new TextEncoder().encode(s); }
+function zipStore(files) { // files: [{name, data(Uint8Array)}]
+  var parts = [], central = [], off = 0;
+  function w16(a, v) { a.push(v & 255, (v >> 8) & 255); }
+  function w32(a, v) { a.push(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255); }
+  files.forEach(function (f) {
+    var nm = u8(f.name), crc = crc32(f.data), h = [];
+    w32(h, 0x04034b50); w16(h, 20); w16(h, 0x0800); w16(h, 0); w16(h, 0); w16(h, 0x21); w32(h, crc); w32(h, f.data.length); w32(h, f.data.length); w16(h, nm.length); w16(h, 0);
+    parts.push(new Uint8Array(h), nm, f.data);
+    var c = [];
+    w32(c, 0x02014b50); w16(c, 20); w16(c, 20); w16(c, 0x0800); w16(c, 0); w16(c, 0); w16(c, 0x21); w32(c, crc); w32(c, f.data.length); w32(c, f.data.length); w16(c, nm.length); w16(c, 0); w16(c, 0); w16(c, 0); w16(c, 0); w32(c, 0); w32(c, off);
+    central.push(new Uint8Array(c), nm);
+    off += h.length + nm.length + f.data.length;
+  });
+  var csize = 0; central.forEach(function (p) { csize += p.length; });
+  var e = []; w32(e, 0x06054b50); w16(e, 0); w16(e, 0); w16(e, files.length); w16(e, files.length); w32(e, csize); w32(e, off); w16(e, 0);
+  var all = parts.concat(central, [new Uint8Array(e)]), total = 0; all.forEach(function (p) { total += p.length; });
+  var out = new Uint8Array(total), p0 = 0; all.forEach(function (p) { out.set(p, p0); p0 += p.length; });
+  return out;
+}
+async function inflateRaw(u) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('このブラウザはExcelの読み取りに対応していません（新しいChrome/Edge/Safariで開いてください）');
+  var ds = new DecompressionStream('deflate-raw');
+  var stream = new Blob([u]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function unzip(buf) {
+  var u = new Uint8Array(buf), dv = new DataView(u.buffer, u.byteOffset, u.byteLength), i, eocd = -1;
+  for (i = u.length - 22; i >= Math.max(0, u.length - 65600); i--) { if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+  if (eocd < 0) throw new Error('Excel（.xlsx）ではないファイルです');
+  var n = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true), files = {};
+  for (i = 0; i < n; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    var method = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    var name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+    var lnl = dv.getUint16(lo + 26, true), lel = dv.getUint16(lo + 28, true), st = lo + 30 + lnl + lel;
+    files[name] = { method: method, data: u.subarray(st, st + csz) };
+    p += 46 + nl + el + cl;
+  }
+  return files;
+}
+async function fileText(files, name) {
+  var f = files[name]; if (!f) return null;
+  var d = f.method === 0 ? f.data : await inflateRaw(f.data);
+  return new TextDecoder('utf-8').decode(d);
+}
+
+/* ---------- xlsx 読み取り（正規表現で十分な範囲） ---------- */
+function xdec(s) {
+  return s.replace(/&#x([0-9a-fA-F]+);/g, function (_, h) { return String.fromCodePoint(parseInt(h, 16)); })
+    .replace(/&#(\d+);/g, function (_, d) { return String.fromCodePoint(+d); })
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}
+function tText(x) { // <t>…</t> を全部つなぐ（ふりがなは除く）
+  x = x.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '');
+  var out = '', re = /<t\b[^>]*>([\s\S]*?)<\/t>/g, m;
+  while ((m = re.exec(x))) out += m[1];
+  return xdec(out);
+}
+function colIdx(a) { var n = 0; for (var i = 0; i < a.length; i++) n = n * 26 + a.charCodeAt(i) - 64; return n - 1; }
+async function readXlsx(buf) {
+  var files = await unzip(buf);
+  var wb = await fileText(files, 'xl/workbook.xml'); if (!wb) throw new Error('Excel（.xlsx）ではないファイルです');
+  var rels = await fileText(files, 'xl/_rels/workbook.xml.rels') || '';
+  var relMap = {}, m, re = /<Relationship\b([^>]*)\/?>/g;
+  while ((m = re.exec(rels))) { var id = /\bId="([^"]*)"/.exec(m[1]), tg = /\bTarget="([^"]*)"/.exec(m[1]); if (id && tg) relMap[id[1]] = tg[1]; }
+  var sst = [], ss = await fileText(files, 'xl/sharedStrings.xml');
+  if (ss) { re = /<si\b[^>]*>([\s\S]*?)<\/si>|<si\b[^>]*\/>/g; while ((m = re.exec(ss))) sst.push(m[1] ? tText(m[1]) : ''); }
+  var sheets = [], sre = /<sheet\b([^>]*)\/?>/g;
+  while ((m = sre.exec(wb))) {
+    var nm = /\bname="([^"]*)"/.exec(m[1]), rid = /\br:id="([^"]*)"/.exec(m[1]); if (!rid) continue;
+    var tg2 = relMap[rid[1]]; if (!tg2) continue;
+    var path = tg2.charAt(0) === '/' ? tg2.slice(1) : 'xl/' + tg2;
+    var xml = await fileText(files, path); if (xml == null) continue;
+    var cells = {}, maxR = 0, maxC = 0, cre = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, c;
+    while ((c = cre.exec(xml))) {
+      var at = c[1], r = /\br="([A-Z]+)(\d+)"/.exec(at); if (!r) continue;
+      var ty = /\bt="([^"]*)"/.exec(at), body = c[2] || '', v = '';
+      var t = ty ? ty[1] : 'n';
+      if (t === 'inlineStr') v = tText(body);
+      else { var vm = /<v\b[^>]*>([\s\S]*?)<\/v>/.exec(body); var raw = vm ? xdec(vm[1]) : ''; v = t === 's' ? (sst[+raw] || '') : raw; }
+      if (v === '') continue;
+      var ri = +r[2], ci = colIdx(r[1]);
+      cells[ri + ',' + ci] = v; if (ri > maxR) maxR = ri; if (ci + 1 > maxC) maxC = ci + 1;
+    }
+    sheets.push({ name: nm ? xdec(nm[1]) : '', cells: cells, maxR: maxR, maxC: maxC });
+  }
+  return sheets;
+}
+
+/* ---------- 一覧の見出しを探して1行ずつ読む ---------- */
+function findHeader(sh) {
+  for (var r = 1; r <= Math.min(10, sh.maxR); r++) {
+    var map = {}, found = 0;
+    for (var c = 0; c < sh.maxC; c++) {
+      var v = sh.cells[r + ',' + c]; if (v == null) continue; var h = hdrNorm(v);
+      for (var k in ALIAS) { if (map[k] == null && ALIAS[k].map(hdrNorm).indexOf(h) >= 0) { map[k] = c; found++; break; } }
+    }
+    if (map.d != null && map.cust != null && map.pn != null && map.content != null) return { row: r, map: map };
+  }
+  return null;
+}
+function rowRecord(sh, r, map) {
+  var o = {}, any = false;
+  KEYS.forEach(function (k) {
+    var v = map[k] == null ? '' : (sh.cells[r + ',' + map[k]] || '');
+    if (v !== '') any = true; o[k] = v;
+  });
+  return any ? o : null;
+}
+// 1行ぶんの入力チェック（ポカヨケ）。返り値 {rec, errs[], warns[]}
+function checkRow(raw, today) {
+  var errs = [], warns = [], r = {};
+  r.d = parseDate(raw.d);
+  if (!r.d) errs.push('発生日が読めません（例 2026-12-03）');
+  else {
+    if (today && r.d > today) errs.push('発生日が未来になっています');
+    if (today && r.d < String(+today.slice(0, 4) - 3) + today.slice(4)) warns.push('3年以上前の日付です');
+  }
+  r.cust = t1(raw.cust); if (!r.cust) errs.push('顧客名がありません');
+  r.pn = pnNorm(raw.pn); if (!r.pn) errs.push('品番がありません');
+  r.content = t1(raw.content); if (!r.content) errs.push('不具合内容がありません');
+  r.dest = t1(raw.dest);
+  r.kbn = t1(raw.kbn);
+  if (r.kbn && CONFIG.KBN.indexOf(r.kbn) < 0) errs.push('区分は「内製」か「外製」にしてください');
+  if (!r.kbn) warns.push('区分が空です');
+  r.dept = t1(raw.dept); if (!r.dept) warns.push('責任部署が空です');
+  var m4 = t1(raw.m4).replace(/^４/, '4');
+  if (!m4) { errs.push('4Mがありません（人・設備・物・方法・その他）'); }
+  else if (CONFIG.FIELDS_4M.indexOf(m4) < 0) errs.push('4Mは「人・設備・物・方法・その他」から選んでください');
+  r.m4 = m4;
+  r.cause = tl(raw.cause); r.causeAct = tl(raw.causeAct); r.out = tl(raw.out); r.outAct = tl(raw.outAct);
+  var doc = t1(raw.doc); r.doc = doc === '有' ? '有' : '―';
+  if (doc && doc !== '有' && !/^[―\-ーｰ－無なし]$/.test(doc) && doc !== '無') warns.push('対策書は「有」か「―」にしてください（「―」として登録）');
+  return { rec: fix(r), errs: errs, warns: warns };
+}
+function same(a, b) { return KEYS.every(function (k) { return String(a[k] || '') === String(b[k] || ''); }); }
+
+// Excelを読み、いまのデータと突き合わせる
+async function parseUpload(buf, existing, today) {
+  var sheets = await readXlsx(buf), pick = null, hd = null;
+  for (var i = 0; i < sheets.length; i++) { hd = findHeader(sheets[i]); if (hd) { pick = sheets[i]; break; } }
+  if (!pick) throw new Error('見出しの行が見つかりません。「発生日・顧客名・品番・不具合内容」の列があるExcelを選んでください（ひな形をダウンロードできます）');
+  var exist = {}; existing.forEach(function (r) { exist[keyOf(r)] = r; });
+  var seen = {}, rows = [], sum = { new: 0, upd: 0, same: 0, err: 0, warn: 0 };
+  for (var r = hd.row + 1; r <= pick.maxR; r++) {
+    var raw = rowRecord(pick, r, hd.map); if (!raw) continue;
+    var ck = checkRow(raw, today), status, msg = ck.errs.concat(ck.warns);
+    if (ck.errs.length) status = 'err';
+    else {
+      var k = keyOf(ck.rec);
+      if (seen[k]) { status = 'err'; msg = ['同じ行（発生日・顧客・品番・内容）が' + seen[k] + '行目にもあります']; }
+      else {
+        seen[k] = r;
+        if (!exist[k]) status = 'new'; else if (same(exist[k], ck.rec)) status = 'same'; else status = 'upd';
+      }
+    }
+    sum[status === 'err' ? 'err' : status]++; if (ck.warns.length && status !== 'err') sum.warn++;
+    rows.push({ line: r, rec: ck.rec, status: status, msg: msg, sheet: pick.name });
+  }
+  return { rows: rows, sum: sum, sheet: pick.name };
+}
+function applyUpload(existing, rows) {
+  var map = {}, order = [];
+  existing.forEach(function (r) { var k = keyOf(r); map[k] = r; order.push(k); });
+  rows.forEach(function (x) {
+    if (x.status === 'err' || x.status === 'same') return;
+    var k = keyOf(x.rec); if (!map[k]) order.push(k); map[k] = x.rec;
+  });
+  var out = order.map(function (k) { return map[k]; });
+  out.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+  return out;
+}
+
+/* ---------- xlsx 書き出し（ひな形・全データ。プルダウン付き） ---------- */
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''); }
+function colName(i) { var s = ''; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function serial(d) { var p = d.split('-'); return Math.round((Date.UTC(+p[0], +p[1] - 1, +p[2]) - Date.UTC(1899, 11, 30)) / 864e5); }
+function writeXlsx(recs) {
+  var widths = [12, 16, 18, 18, 8, 14, 18, 7, 40, 40, 40, 40, 8];
+  var rowsXml = '<row r="1">' + COLS.map(function (h, i) { return '<c r="' + colName(i) + '1" s="1" t="inlineStr"><is><t>' + esc(h) + '</t></is></c>'; }).join('') + '</row>';
+  recs.forEach(function (r, ri) {
+    var n = ri + 2, x = '<row r="' + n + '">';
+    KEYS.forEach(function (k, ci) {
+      var ref = colName(ci) + n, v = r[k] == null ? '' : r[k];
+      if (k === 'd' && /^\d{4}-\d\d-\d\d$/.test(v)) x += '<c r="' + ref + '" s="3"><v>' + serial(v) + '</v></c>';
+      else if (v !== '') x += '<c r="' + ref + '" s="2" t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
+    });
+    rowsXml += x + '</row>';
+  });
+  var cols = '<cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols>';
+  var dv = '<dataValidations count="3">' +
+    '<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="入力できません" error="人・設備・物・方法・その他から選んでください" sqref="H2:H5000"><formula1>"' + CONFIG.FIELDS_4M.join(',') + '"</formula1></dataValidation>' +
+    '<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="入力できません" error="内製か外製を選んでください" sqref="E2:E5000"><formula1>"' + CONFIG.KBN.join(',') + '"</formula1></dataValidation>' +
+    '<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="入力できません" error="有か―を選んでください" sqref="M2:M5000"><formula1>"有,―"</formula1></dataValidation></dataValidations>';
+  var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>' + cols + '<sheetData>' + rowsXml + '</sheetData><autoFilter ref="A1:M' + Math.max(2, recs.length + 1) + '"/>' + dv + '</worksheet>';
+  var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Meiryo UI"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Meiryo UI"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top" horizontal="left"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  var files = [
+    { name: '[Content_Types].xml', data: u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>') },
+    { name: '_rels/.rels', data: u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+    { name: 'xl/workbook.xml', data: u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="不具合一覧" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+    { name: 'xl/_rels/workbook.xml.rels', data: u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>') },
+    { name: 'xl/styles.xml', data: u8(styles) },
+    { name: 'xl/worksheets/sheet1.xml', data: u8(sheet) }
+  ];
+  return zipStore(files);
+}
+
+/* ---------- 集計 ---------- */
+function applyFilter(recs, F) {
+  return recs.filter(function (r) {
+    if (F.from && r.d < F.from) return false;
+    if (F.to && r.d > F.to) return false;
+    function ne(k) { return F[k] && (r[k] || '（空）') !== F[k]; }
+    if (ne('cust') || ne('dept') || ne('m4') || ne('kbn') || ne('cb') || ne('pn') || ne('dest')) return false;
+    if (F.causeCat && catsOf(r.cause, CONFIG.CAUSE_RULES).indexOf(F.causeCat) < 0) return false;
+    if (F.outCat && catsOf(r.out, CONFIG.OUT_RULES).indexOf(F.outCat) < 0) return false;
+    if (F.state != null && F.state !== '' && actState(r).s !== +F.state) return false;
+    if (F.q) { var q = F.q.toLowerCase(); if ((KEYS.map(function (k) { return r[k]; }).join(' ')).toLowerCase().indexOf(q) < 0) return false; }
+    return true;
+  });
+}
+function countBy(recs, fn) {
+  var m = {}, o = [];
+  recs.forEach(function (r) { var k = fn(r); if (k == null || k === '') k = '（空）'; if (m[k] == null) { m[k] = 0; o.push(k); } m[k]++; });
+  return o.map(function (k) { return { label: k, count: m[k] }; }).sort(function (a, b) { return b.count - a.count || (a.label < b.label ? -1 : 1); });
+}
+function monthsOf(recs, until) {
+  if (!recs.length) return [];
+  var ds = recs.map(function (r) { return r.d.slice(0, 7); }).sort(), a = ds[0], b = ds[ds.length - 1];
+  if (until && until > b) b = until;
+  var out = [], y = +a.slice(0, 4), m = +a.slice(5);
+  while (true) { var s = y + '-' + ('0' + m).slice(-2); out.push(s); if (s >= b) break; m++; if (m > 12) { m = 1; y++; } if (out.length > 120) break; }
+  return out;
+}
+function catsOf(text, rules) {
+  var t = text || '', out = [];
+  rules.forEach(function (ru) { if (ru[1].test(t)) out.push(ru[0]); });
+  if (!out.length) out.push(t.trim() ? 'その他' : '（記載なし）');
+  return out;
+}
+// 対策の進み具合（文面からの目安）  s: 0=止まっている 1=暫定・案 2=実施済み
+function oneState(t) {
+  t = (t || '').trim();
+  if (!t || t === '―' || t === '-') return 0;
+  if (CONFIG.PENDING_RE.test(t) || (t.length <= 14 && /検討|調査|立案|待ち/.test(t))) return 0;
+  if (CONFIG.TEMP_RE.test(t)) return 1;
+  return 2;
+}
+function actState(r) {
+  var a = oneState(r.causeAct), b = oneState(r.outAct);
+  if (/発生同様|発生対策同様/.test(r.outAct || '')) b = a;
+  var s = Math.min(a, b);
+  return { s: s, a: a, b: b };
+}
+function daysSince(d, today) { return Math.round((Date.parse(today) - Date.parse(d)) / 864e5); }
+
+return {
+  CONFIG: CONFIG, COLS: COLS, KEYS: KEYS, parseDate: parseDate, pnNorm: pnNorm, keyOf: keyOf, fix: fix, contentBase: contentBase,
+  readXlsx: readXlsx, parseUpload: parseUpload, applyUpload: applyUpload, writeXlsx: writeXlsx, checkRow: checkRow,
+  applyFilter: applyFilter, countBy: countBy, monthsOf: monthsOf, catsOf: catsOf, actState: actState, daysSince: daysSince, same: same
+};
+})();
+
+
+</script>
+<script>
+/* ============================================================
+ * 画面（ダッシュボード）
+ * ============================================================ */
+(function () {
+'use strict';
+var VER = 'ver2026-12-03a';
+var C = FG.CONFIG;
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function pad(n) { return ('0' + n).slice(-2); }
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function fmtAt(t) { if (!t) return '—'; var d = new Date(t); if (isNaN(d)) return String(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+var M4C = { '人': '#0072B2', '設備': '#E69F00', '物': '#009E73', '方法': '#56B4E9', 'その他': '#9aa5b1' };
+var STC = ['#dc2626', '#f59e0b', '#16a34a'], STN = ['止まっている（調査中・未記入）', '暫定・案', '実施済み（目安）'];
+
+var DIMS = {
+  dept: { name: '責任部署', fn: function (r) { return r.dept; } },
+  cust: { name: '顧客名', fn: function (r) { return r.cust; } },
+  cb: { name: '不具合内容', fn: function (r) { return r.cb; } },
+  m4: { name: '4M', fn: function (r) { return r.m4; } },
+  kbn: { name: '区分', fn: function (r) { return r.kbn; } },
+  dest: { name: '流出先', fn: function (r) { return r.dest; } },
+  pn: { name: '品番', fn: function (r) { return r.pn; } }
+};
+var CHIP = { from: '開始', to: '終了', cust: '顧客', dept: '責任部署', m4: '4M', kbn: '区分', cb: '不具合内容', pn: '品番', dest: '流出先', causeCat: '発生要因', outCat: '流出要因', state: '対策', q: '検索' };
+
+var S = {
+  recs: [], ver: 0, at: '', local: true, F: {}, pAxis: 'cb', mRow: 'dept', mCol: 'cust', listN: 50,
+  cfg: { url: '', key: '', auto: '1' }, chk: '', err: '', pend: null, busy: false, today: todayStr()
+};
+
+/* ---------- 保存（この端末に最後の表を覚えておく＝ネットが切れても見える） ---------- */
+function loadLocal() {
+  try { var c = JSON.parse(localStorage.getItem('fg_cfg') || 'null'); if (c) S.cfg = Object.assign(S.cfg, c); } catch (e) { }
+  try {
+    var d = JSON.parse(localStorage.getItem('fg_data') || 'null');
+    if (d && d.recs) { S.recs = d.recs.map(FG.fix); S.ver = d.ver || 0; S.at = d.at || ''; S.local = !!d.local; }
+  } catch (e) { }
+}
+function saveCfg() { try { localStorage.setItem('fg_cfg', JSON.stringify(S.cfg)); } catch (e) { } }
+function saveData() {
+  try { localStorage.setItem('fg_data', JSON.stringify({ recs: S.recs, ver: S.ver, at: S.at, local: S.local })); }
+  catch (e) { S.err = 'この端末に保存できませんでした（容量不足）。表示は続けられます'; }
+}
+
+/* ---------- 通信（GAS）。本文はtext/plainのJSON＝事前確認(CORS)が起きない ---------- */
+function gas(body, ms) {
+  var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, ms || 25000);
+  body.key = body.key == null ? S.cfg.key : body.key;
+  return fetch(S.cfg.url, { method: 'POST', body: JSON.stringify(body), redirect: 'follow', signal: ctl.signal })
+    .then(function (r) { return r.text(); })
+    .then(function (t) { clearTimeout(tm); var j; try { j = JSON.parse(t); } catch (e) { throw new Error('GASのURLがちがうようです（返事が読めません）'); } return j; })
+    .catch(function (e) { clearTimeout(tm); if (e.name === 'AbortError') throw new Error('時間切れ（ネットを確認してください）'); throw e; });
+}
+var ERRMSG = { key: '合言葉がちがいます', setup: 'GASの合言葉がまだ初期のままです（README参照）', conflict: '他の人が先に更新しました', gone: 'その版は消えています', missing: '届いた内容が足りません', id: '内容がおかしいです', action: '操作がわかりません', server: 'GAS側でエラーが起きました', noup: '送りかけがありません' };
+function gerr(j) { return ERRMSG[j.err] || j.err || '不明なエラー'; }
+
+function pull(manual) {
+  if (!S.cfg.url) { if (manual) toast('共有はまだ設定されていません（⚙ 設定でGASのURLを入れてください）'); return Promise.resolve(); }
+  if (S.busy) return Promise.resolve(); S.busy = true; S.err = '';
+  prog(3, '新しい版があるか確かめています…'); head();
+  return gas({ action: 'info' }).then(function (j) {
+    if (!j.ok) throw new Error(gerr(j));
+    S.chk = new Date().toISOString();
+    if (j.m && j.m.ver === S.ver && !S.local && S.recs.length === (j.m.count || 0)) { prog(100, '✓ 最新です（第' + S.ver + '版）', 'ok'); if (manual) toast('最新です（第' + S.ver + '版）'); return; }
+    if (!j.m || !j.m.ver) { prog(100, '✓ 共有データはまだ空です（Excelを上げてください）', 'ok'); return; }
+    prog(30, '第' + j.m.ver + '版を受け取り中…');
+    return gas({ action: 'get', ver: j.m.ver }).then(function (g) {
+      if (!g.ok) throw new Error(gerr(g));
+      prog(92, 'タブレットに入れています…');
+      if (S.local && S.recs.length) { try { localStorage.setItem('fg_localbak', JSON.stringify(S.recs)); } catch (e) { } toast('この端末だけのデータは、共有データに置き換わりました（控えは端末に残してあります）'); }
+      var arr = JSON.parse(g.data); S.recs = arr.map(FG.fix); S.ver = g.m.ver; S.at = g.m.at; S.local = false;
+      saveData(); prog(100, '✓ 第' + S.ver + '版を受け取りました（' + S.recs.length + '件）', 'ok'); render();
+    });
+  }).catch(function (e) { S.err = e.message; prog(100, '⚠ ' + e.message, 'ng'); })
+    .then(function () { S.busy = false; head(); });
+}
+function prog(p, txt, kind) {
+  var el = $('prog'); if (!el) return;
+  el.style.display = 'block'; el.className = 'prog ' + (kind || '');
+  el.innerHTML = '<div class="pbar"><i style="width:' + p + '%"></i></div><span>' + esc(txt) + '</span>';
+  if (kind === 'ok') setTimeout(function () { if ($('prog') && $('prog').className.indexOf('ok') >= 0) $('prog').style.display = 'none'; }, 4000);
+}
+function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 3500); }
+
+/* ---------- 画面の上の見出し ---------- */
+function head() {
+  var st = S.local ? 'この端末だけのデータ' + (S.cfg.url ? '（まだ共有に送っていません）' : '（共有は未設定）') : '共有データ 第' + S.ver + '版';
+  $('hmeta').innerHTML = '<b>' + esc(VER) + '</b>　' + esc(st) + (S.at ? '（' + esc(fmtAt(S.at)) + '）' : '') + '　' + (S.chk ? '最後に確認 ' + esc(fmtAt(S.chk)) : '') + (S.err ? '　<span class="bad">⚠ ' + esc(S.err) + '</span>' : '');
+  $('hcount').textContent = S.recs.length;
+}
+
+/* ---------- 絞り込み ---------- */
+function setF(k, v, only) {
+  if (S.F[k] === v && !only) delete S.F[k]; else S.F[k] = v;
+  S.listN = 50; render();
+}
+function filtered() { return FG.applyFilter(S.recs, S.F); }
+function filtersHtml() {
+  function opts(key, fn) {
+    var vs = FG.countBy(S.recs, fn).map(function (x) { return x.label; });
+    return '<option value="">すべて</option>' + vs.map(function (v) { return '<option' + (S.F[key] === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
+  }
+  var h = '<div class="frow">' +
+    '<label>期間 <input type="date" id="fFrom" value="' + esc(S.F.from || '') + '"> 〜 <input type="date" id="fTo" value="' + esc(S.F.to || '') + '"></label>' +
+    '<span class="qb"><button data-q="m0">今月</button><button data-q="m3">直近3か月</button><button data-q="y">今年</button><button data-q="all">全期間</button></span>' +
+    '<label>顧客 <select data-sel="cust">' + opts('cust', DIMS.cust.fn) + '</select></label>' +
+    '<label>責任部署 <select data-sel="dept">' + opts('dept', DIMS.dept.fn) + '</select></label>' +
+    '<label>4M <select data-sel="m4">' + opts('m4', DIMS.m4.fn) + '</select></label>' +
+    '<label>区分 <select data-sel="kbn">' + opts('kbn', DIMS.kbn.fn) + '</select></label>' +
+    '<label>検索 <input type="search" id="fQ" placeholder="品番・内容など" value="' + esc(S.F.q || '') + '"></label></div>';
+  var chips = Object.keys(S.F).map(function (k) {
+    var v = S.F[k]; if (k === 'state') v = STN[+v];
+    return '<span class="chip" data-clr="' + k + '">' + CHIP[k] + '：' + esc(v) + ' ✕</span>';
+  }).join('');
+  if (chips) chips += '<span class="chip clr" data-clr="*">すべて解除</span>';
+  return h + (chips ? '<div class="chips">' + chips + '</div>' : '');
+}
+
+/* ---------- KPI ---------- */
+function kpiHtml(R) {
+  var all = S.recs, n = R.length, st = [0, 0, 0], late = 0, doc = 0;
+  R.forEach(function (r) { var s = FG.actState(r).s; st[s]++; if (s === 0 && FG.daysSince(r.d, S.today) >= C.OLD_DAYS) late++; if (r.doc === '有') doc++; });
+  var thisM = S.today.slice(0, 7), pm = new Date(); pm.setDate(1); pm.setMonth(pm.getMonth() - 1);
+  var prevM = pm.getFullYear() + '-' + pad(pm.getMonth() + 1);
+  var cT = R.filter(function (r) { return r.d.slice(0, 7) === thisM; }).length, cP = R.filter(function (r) { return r.d.slice(0, 7) === prevM; }).length;
+  var rep = FG.countBy(R, function (r) { return r.pn; }).filter(function (x) { return x.count >= 2; }).length;
+  var m4 = FG.countBy(R, function (r) { return r.m4; });
+  var bar = m4.map(function (x) { return '<i title="' + esc(x.label) + ' ' + x.count + '件" style="width:' + (n ? x.count / n * 100 : 0) + '%;background:' + (M4C[x.label] || '#999') + '" data-f="m4" data-v="' + esc(x.label) + '"></i>'; }).join('');
+  var leg = m4.map(function (x) { return '<span><b style="background:' + (M4C[x.label] || '#999') + '"></b>' + esc(x.label) + ' ' + x.count + '（' + (n ? Math.round(x.count / n * 100) : 0) + '%）</span>'; }).join('');
+  function tile(cls, num, lbl, sub, f) { return '<div class="kpi ' + cls + '"' + (f ? ' data-f="' + f[0] + '" data-v="' + f[1] + '" style="cursor:pointer"' : '') + '><div class="num">' + num + '</div><div class="lbl">' + lbl + '</div><div class="sub">' + sub + '</div></div>'; }
+  return '<div class="kpis">' +
+    tile('', n, '不具合 件数', '全体 ' + all.length + '件中') +
+    tile(cT > cP ? 'warn' : '', cT + '<small>件</small>', '今月（' + thisM + '）', '先月 ' + cP + '件 ' + (cT > cP ? '▲増' : cT < cP ? '▼減' : '＝')) +
+    tile(st[0] ? 'bad' : 'good', st[0] + '<small>件</small>', '対策が止まっている', (late ? '<b class="bad">' + C.OLD_DAYS + '日超 ' + late + '件</b>　' : '') + 'クリックで一覧', ['state', 0]) +
+    tile('', (n ? Math.round(doc / n * 100) : 0) + '<small>%</small>', '対策書あり率', doc + ' / ' + n + '件') +
+    tile(rep ? 'warn' : '', rep + '<small>品番</small>', '同じ品番の再発', '2回以上 ＝ 真因が潰れていない疑い') +
+    '</div><div class="m4bar">' + bar + '</div><div class="m4leg">' + leg + '</div>';
+}
+
+/* ---------- パレート図 ---------- */
+function paretoHtml(R) {
+  var ax = DIMS[S.pAxis], items = FG.countBy(R, ax.fn), total = R.length;
+  var N = C.PARETO_TOP, top = items.slice(0, N), rest = items.slice(N).reduce(function (a, x) { return a + x.count; }, 0);
+  if (rest) top.push({ label: 'その他', count: rest, other: true });
+  var sel = '<select data-axis="p">' + Object.keys(DIMS).map(function (k) { return '<option value="' + k + '"' + (k === S.pAxis ? ' selected' : '') + '>' + DIMS[k].name + '</option>'; }).join('') + '</select>';
+  if (!total) return '<div class="ctl">見る軸：' + sel + '</div><p class="empty">データがありません</p>';
+  var W = 760, H = 370, L = 46, Rr = 46, T = 26, B = 96, w = W - L - Rr, h = H - T - B;
+  var mx = Math.max.apply(null, top.map(function (x) { return x.count; })), step = mx <= 10 ? 2 : mx <= 30 ? 5 : mx <= 60 ? 10 : 20, ymax = Math.ceil(mx / step) * step;
+  var bw = w / top.length, cum = 0, pts = [], bars = '', hit80 = false;
+  top.forEach(function (x, i) {
+    var prev = cum; cum += x.count; var cp = cum / total, bh = x.count / ymax * h, bx = L + i * bw + bw * .14, by = T + h - bh;
+    var emph = !x.other && prev / total < .8;
+    var col = x.other ? '#cbd5e1' : emph ? '#1d4ed8' : '#93c5fd';
+    bars += '<rect x="' + bx + '" y="' + by + '" width="' + bw * .72 + '" height="' + bh + '" fill="' + col + '"' + (x.other ? '' : ' data-f="' + S.pAxis + '" data-v="' + esc(x.label) + '" style="cursor:pointer"') + '><title>' + esc(x.label) + '：' + x.count + '件（累積' + Math.round(cp * 100) + '%）</title></rect>' +
+      '<text x="' + (bx + bw * .36) + '" y="' + (by - 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">' + x.count + '</text>';
+    var lab = x.label.length > 11 ? x.label.slice(0, 10) + '…' : x.label;
+    bars += '<text transform="translate(' + (bx + bw * .36 + 4) + ',' + (T + h + 12) + ') rotate(40)" font-size="11" fill="#334155">' + esc(lab) + '</text>';
+    pts.push([L + i * bw + bw * .5, T + h - cp * h, cp]);
+  });
+  var line = '<polyline fill="none" stroke="#e11d48" stroke-width="2" points="' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '"/>' +
+    pts.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="#e11d48"/><text x="' + p[0] + '" y="' + (p[1] - 7) + '" text-anchor="middle" font-size="10" fill="#e11d48">' + Math.round(p[2] * 100) + '%</text>'; }).join('');
+  var grid = '';
+  for (var v = 0; v <= ymax; v += step) { var y = T + h - v / ymax * h; grid += '<line x1="' + L + '" x2="' + (L + w) + '" y1="' + y + '" y2="' + y + '" stroke="#e2e8f0"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + v + '</text>'; }
+  [0, 50, 80, 100].forEach(function (p) { var y = T + h - p / 100 * h; grid += '<text x="' + (L + w + 6) + '" y="' + (y + 4) + '" font-size="11" fill="#e11d48">' + p + '%</text>'; });
+  var y80 = T + h - .8 * h; grid += '<line x1="' + L + '" x2="' + (L + w) + '" y1="' + y80 + '" y2="' + y80 + '" stroke="#e11d48" stroke-dasharray="5 4"/>';
+  var k80 = 0, c2 = 0; for (var i = 0; i < items.length; i++) { k80++; c2 += items[i].count; if (c2 / total >= .8) break; }
+  return '<div class="ctl">見る軸：' + sel + '　<span class="hint">濃い棒＝累積80%までの重点管理。棒をタップで絞り込み</span></div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart">' + grid + bars + line + '</svg>' +
+    '<p class="insight">💡 ' + esc(ax.name) + '別：上位<b>' + k80 + '</b>項目（' + esc(items.slice(0, k80).map(function (x) { return x.label; }).slice(0, 4).join('・')) + (k80 > 4 ? ' ほか' : '') + '）で全体の80%。まずここから潰す。</p>';
+}
+
+/* ---------- 層別マトリクス ---------- */
+function matrixHtml(R) {
+  var rd = DIMS[S.mRow], cd = DIMS[S.mCol];
+  function sel(id, cur) { return '<select data-axis="' + id + '">' + Object.keys(DIMS).map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + DIMS[k].name + '</option>'; }).join('') + '</select>'; }
+  var ctl = '<div class="ctl">縦：' + sel('mRow', S.mRow) + '　横：' + sel('mCol', S.mCol) + '　<span class="hint">セルをタップで絞り込み。色が濃いほど多い</span></div>';
+  if (!R.length) return ctl + '<p class="empty">データがありません</p>';
+  var rows = FG.countBy(R, rd.fn), cols = FG.countBy(R, cd.fn), m = {}, mx = 1;
+  R.forEach(function (r) { var k = (rd.fn(r) || '（空）') + '\u0001' + (cd.fn(r) || '（空）'); m[k] = (m[k] || 0) + 1; if (m[k] > mx) mx = m[k]; });
+  var h = '<div class="mwrap"><table class="mx"><thead><tr><th class="sticky">' + esc(rd.name) + ' ＼ ' + esc(cd.name) + '</th>' +
+    cols.map(function (c) { return '<th class="vh" data-f="' + S.mCol + '" data-v="' + esc(c.label) + '"><span>' + esc(c.label) + '</span></th>'; }).join('') + '<th class="tot">合計</th></tr></thead><tbody>';
+  rows.forEach(function (r) {
+    h += '<tr><th class="sticky" data-f="' + S.mRow + '" data-v="' + esc(r.label) + '">' + esc(r.label) + '</th>';
+    cols.forEach(function (c) {
+      var v = m[r.label + '\u0001' + c.label] || 0, a = v ? .15 + .85 * v / mx : 0;
+      h += '<td' + (v ? ' class="c" style="background:rgba(29,78,216,' + a.toFixed(2) + ');color:' + (a > .55 ? '#fff' : '#0f172a') + '" data-f="' + S.mRow + '\u0002' + S.mCol + '" data-v="' + esc(r.label) + '\u0002' + esc(c.label) + '"' : ' class="z"') + '>' + (v || '·') + '</td>';
+    });
+    h += '<td class="tot">' + r.count + '</td></tr>';
+  });
+  h += '<tr><th class="sticky">合計</th>' + cols.map(function (c) { return '<td class="tot">' + c.count + '</td>'; }).join('') + '<td class="tot">' + R.length + '</td></tr></tbody></table></div>';
+  return ctl + h;
+}
+
+/* ---------- 推移（4M積み上げ）と管理図（c管理図） ---------- */
+function trendHtml(R) {
+  var ms = FG.monthsOf(R); if (!ms.length) return '<p class="empty">データがありません</p>';
+  var m4s = C.FIELDS_4M, cnt = {}, tot = {};
+  ms.forEach(function (m) { cnt[m] = {}; tot[m] = 0; });
+  R.forEach(function (r) { var m = r.d.slice(0, 7); cnt[m][r.m4] = (cnt[m][r.m4] || 0) + 1; tot[m]++; });
+  var W = 760, H = 250, L = 40, Rr = 16, T = 22, B = 34, w = W - L - Rr, h = H - T - B, bw = w / ms.length;
+  var mx = Math.max.apply(null, ms.map(function (m) { return tot[m]; }).concat([1])), step = mx <= 10 ? 2 : mx <= 30 ? 5 : 10, ymax = Math.ceil(mx / step) * step;
+  var g = '', i, v;
+  for (v = 0; v <= ymax; v += step) { var y = T + h - v / ymax * h; g += '<line x1="' + L + '" x2="' + (L + w) + '" y1="' + y + '" y2="' + y + '" stroke="#e2e8f0"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + v + '</text>'; }
+  ms.forEach(function (m, i) {
+    var yy = T + h, bx = L + i * bw + bw * .18;
+    m4s.forEach(function (k) { var c = cnt[m][k] || 0; if (!c) return; var bh = c / ymax * h; yy -= bh; g += '<rect x="' + bx + '" y="' + yy + '" width="' + bw * .64 + '" height="' + bh + '" fill="' + M4C[k] + '"><title>' + m + ' ' + k + '：' + c + '件</title></rect>'; });
+    g += '<text x="' + (bx + bw * .32) + '" y="' + (yy - 4) + '" text-anchor="middle" font-size="12" font-weight="700">' + tot[m] + '</text><text x="' + (bx + bw * .32) + '" y="' + (T + h + 16) + '" text-anchor="middle" font-size="11" fill="#475569">' + (+m.slice(5)) + '月</text>';
+  });
+  var leg = m4s.map(function (k) { return '<span><b style="background:' + M4C[k] + '"></b>' + k + '</span>'; }).join('');
+  // c管理図：今月（途中）は計算に入れない
+  var cur = S.today.slice(0, 7), base = ms.filter(function (m) { return m !== cur; }), partial = ms.indexOf(cur) >= 0;
+  var cc = '';
+  if (base.length >= 4) {
+    var cbar = base.reduce(function (a, m) { return a + tot[m]; }, 0) / base.length, sd = Math.sqrt(cbar), ucl = cbar + 3 * sd, lcl = Math.max(0, cbar - 3 * sd);
+    var H2 = 220, T2 = 20, B2 = 30, h2 = H2 - T2 - B2, y2max = Math.max(Math.ceil(ucl) + 2, mx + 1);
+    function Y(v) { return T2 + h2 - v / y2max * h2; }
+    var s2 = '', pts2 = [];
+    s2 += '<line x1="' + L + '" x2="' + (L + w) + '" y1="' + Y(cbar) + '" y2="' + Y(cbar) + '" stroke="#16a34a" stroke-width="1.5"/><text x="' + (L + w) + '" y="' + (Y(cbar) - 4) + '" text-anchor="end" font-size="11" fill="#16a34a">中心線 ' + cbar.toFixed(1) + '</text>';
+    s2 += '<line x1="' + L + '" x2="' + (L + w) + '" y1="' + Y(ucl) + '" y2="' + Y(ucl) + '" stroke="#dc2626" stroke-dasharray="6 4"/><text x="' + (L + w) + '" y="' + (Y(ucl) - 4) + '" text-anchor="end" font-size="11" fill="#dc2626">上限 ' + ucl.toFixed(1) + '</text>';
+    if (lcl > 0) s2 += '<line x1="' + L + '" x2="' + (L + w) + '" y1="' + Y(lcl) + '" y2="' + Y(lcl) + '" stroke="#dc2626" stroke-dasharray="6 4"/>';
+    ms.forEach(function (m, i) { pts2.push([L + i * bw + bw * .5, Y(tot[m]), m]); });
+    s2 += '<polyline fill="none" stroke="#475569" stroke-width="1.5" points="' + pts2.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '"/>';
+    var out = [];
+    pts2.forEach(function (p) {
+      var isCur = p[2] === cur, bad = tot[p[2]] > ucl || tot[p[2]] < lcl;
+      if (bad && !isCur) out.push(p[2]);
+      s2 += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (bad ? 6 : 4) + '" fill="' + (isCur ? '#fff' : bad ? '#dc2626' : '#475569') + '" stroke="' + (bad ? '#dc2626' : '#475569') + '" stroke-width="2"><title>' + p[2] + '：' + tot[p[2]] + '件</title></circle>';
+      s2 += '<text x="' + p[0] + '" y="' + (T2 + h2 + 16) + '" text-anchor="middle" font-size="11" fill="#475569">' + (+p[2].slice(5)) + '月</text>';
+    });
+    // 7点連続で中心線より上＝傾向（悪化）
+    var run = 0, maxrun = 0; base.forEach(function (m) { if (tot[m] > cbar) { run++; if (run > maxrun) maxrun = run; } else run = 0; });
+    cc = '<h3>c管理図（月ごとの件数が「ふだんのばらつき」の範囲か）</h3><svg viewBox="0 0 ' + W + ' ' + H2 + '" class="chart">' + s2 + '</svg><p class="insight">' +
+      (out.length ? '🔴 <b>' + out.map(function (m) { return +m.slice(5) + '月'; }).join('・') + '</b> は上限を超えた＝ふだんと違う原因がある月（特殊原因）。その月の内訳を調べる。' : '✅ 上限を超えた月はありません（いまの件数はふだんのばらつきの範囲）。') +
+      (maxrun >= 7 ? ' 🟡 中心線より上が' + maxrun + '回連続＝水準が悪化している傾向。' : '') +
+      (partial ? ' ※今月は途中のため、管理線の計算に入れていません（白丸）。' : '') + '</p>';
+  } else cc = '<p class="hint">管理図は、完了した月が4か月以上たまると表示されます。</p>';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart">' + g + '</svg><div class="m4leg">' + leg + '</div>' + cc;
+}
+
+/* ---------- 連関図（不具合内容 → 発生要因 → 流出要因） ---------- */
+function relationHtml(R) {
+  if (!R.length) return '<p class="empty">データがありません</p>';
+  var topC = FG.countBy(R, function (r) { return r.cb; }).slice(0, 8).map(function (x) { return x.label; });
+  function lab(r) { return topC.indexOf(r.cb) >= 0 ? r.cb : 'その他の不具合'; }
+  var LM = {}, MR = {}, nL = {}, nM = {}, nR = {};
+  R.forEach(function (r) {
+    var l = lab(r), cs = FG.catsOf(r.cause, C.CAUSE_RULES).filter(function (c) { return c !== '（記載なし）'; }), os = FG.catsOf(r.out, C.OUT_RULES).filter(function (c) { return c !== '（記載なし）'; });
+    nL[l] = (nL[l] || 0) + 1;
+    cs.forEach(function (c) { nM[c] = (nM[c] || 0) + 1; LM[l + '\u0001' + c] = (LM[l + '\u0001' + c] || 0) + 1; os.forEach(function (o) { MR[c + '\u0001' + o] = (MR[c + '\u0001' + o] || 0) + 1; }); });
+    os.forEach(function (o) { nR[o] = (nR[o] || 0) + 1; });
+  });
+  function links(M) { return Object.keys(M).filter(function (k) { return M[k] >= C.LINK_MIN; }).map(function (k) { var p = k.split('\u0001'); return { a: p[0], b: p[1], n: M[k] }; }); }
+  var l1 = links(LM), l2 = links(MR);
+  function nodes(n) { return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }).map(function (k) { return { k: k, n: n[k] }; }); }
+  var cols = [nodes(nL), nodes(nM), nodes(nR)], kw = 3.2, bw = 200, X = [0, 400, 800], gap = 10, pos = [{}, {}, {}], H = 0;
+  cols.forEach(function (c, ci) { var y = 8; c.forEach(function (nd) { nd.h = Math.max(26, Math.min(70, nd.n * kw)); pos[ci][nd.k] = { y: y, h: nd.h, used: 0 }; y += nd.h + gap; }); if (y > H) H = y; });
+  var svg = '', mapCls = ['L', 'M', 'R'];
+  function ribbon(ls, c1, c2, col) {
+    var out = ''; ls.sort(function (a, b) { return pos[c2][a.b].y - pos[c2][b.b].y; });
+    var oy = {}, iy = {};
+    ls.forEach(function (l) {
+      var w = Math.max(1.5, Math.min(l.n * kw * .9, 26)), pa = pos[c1][l.a], pb = pos[c2][l.b];
+      var ya = pa.y + Math.min(pa.used + w / 2, pa.h - 1); pa.used += w;
+      var yb = pb.y + Math.min((pb.inn || 0) + w / 2, pb.h - 1); pb.inn = (pb.inn || 0) + w;
+      var x1 = X[c1] + bw, x2 = X[c2], mx = (x1 + x2) / 2;
+      out += '<path class="lk" data-a="' + c1 + ':' + esc(l.a) + '" data-b="' + c2 + ':' + esc(l.b) + '" d="M' + x1 + ',' + ya + ' C' + mx + ',' + ya + ' ' + mx + ',' + yb + ' ' + x2 + ',' + yb + '" stroke="' + col + '" stroke-width="' + w + '" fill="none" opacity=".38"><title>' + esc(l.a) + ' → ' + esc(l.b) + '：' + l.n + '件</title></path>';
+    });
+    return out;
+  }
+  svg += ribbon(l1, 0, 1, '#2563eb') + ribbon(l2, 1, 2, '#dc2626');
+  var fkey = ['cb', 'causeCat', 'outCat'], fill = ['#dbeafe', '#fef3c7', '#fee2e2'], stroke = ['#2563eb', '#d97706', '#dc2626'];
+  cols.forEach(function (c, ci) {
+    c.forEach(function (nd) {
+      var p = pos[ci][nd.k], isOther = nd.k === 'その他の不具合' || nd.k === 'その他';
+      var t = nd.k.length > 14 ? nd.k.slice(0, 13) + '…' : nd.k;
+      svg += '<g class="nd" data-n="' + ci + ':' + esc(nd.k) + '"' + (isOther ? '' : ' data-f="' + fkey[ci] + '" data-v="' + esc(nd.k) + '"') + ' style="cursor:pointer"><rect x="' + X[ci] + '" y="' + p.y + '" width="' + bw + '" height="' + p.h + '" rx="6" fill="' + fill[ci] + '" stroke="' + stroke[ci] + '"/><text x="' + (X[ci] + 8) + '" y="' + (p.y + p.h / 2 + 4) + '" font-size="12" fill="#0f172a">' + esc(t) + '</text><text x="' + (X[ci] + bw - 8) + '" y="' + (p.y + p.h / 2 + 4) + '" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">' + nd.n + '</text><title>' + esc(nd.k) + '：' + nd.n + '件</title></g>';
+    });
+  });
+  var hd = '<text x="0" y="-2" font-size="0"></text>';
+  var check = 0, outAll = 0; R.forEach(function (r) { var os = FG.catsOf(r.out, C.OUT_RULES); if (os.some(function (o) { return /見逃し|ポイント|未実施|思い込み/.test(o); })) check++; });
+  return '<div class="colhd"><span>① 不具合の内容</span><span>② なぜ発生した（発生要因）</span><span>③ なぜ流出した（流出要因）</span></div>' +
+    '<svg viewBox="0 0 1000 ' + H + '" class="chart rel" id="relSvg">' + svg + hd + '</svg>' +
+    '<p class="insight">💡 流出の <b>' + Math.round(check / R.length * 100) + '%</b>（' + check + '/' + R.length + '件）は「検査の見逃し・範囲不備・確認未実施・思い込み」＝検査・確認の網をすり抜けたもの。TPSでは<b>品質は工程でつくり込む</b>（自工程完結）。③の太い矢印から対策を考える。<br><span class="hint">文面からの自動分類（目安）。カテゴリの言葉は core の CONFIG（CAUSE_RULES／OUT_RULES）で直せます。箱をタップで絞り込み。矢印は' + C.LINK_MIN + '件以上のみ表示。</span></p>';
+}
+function relHover(e) {
+  var svg = $('relSvg'); if (!svg) return;
+  var lks = svg.querySelectorAll('.lk'), nd = e.type === 'mouseover' && e.target.closest ? e.target.closest('.nd') : null;
+  if (!nd) { lks.forEach(function (l) { l.setAttribute('opacity', '.38'); }); return; }
+  var n = nd.getAttribute('data-n'), c = +n.charAt(0), near = {};
+  lks.forEach(function (l) { var a = l.getAttribute('data-a'), b = l.getAttribute('data-b'); if (a === n) near[b] = 1; if (b === n) near[a] = 1; });
+  lks.forEach(function (l) {
+    var a = l.getAttribute('data-a'), b = l.getAttribute('data-b');
+    var hit = a === n || b === n || (c === 0 && near[a]) || (c === 2 && near[b]);
+    l.setAttribute('opacity', hit ? '.85' : '.06');
+  });
+}
+
+/* ---------- 対策の進み具合 ---------- */
+function actionHtml(R) {
+  if (!R.length) return '<p class="empty">データがありません</p>';
+  var depts = FG.countBy(R, function (r) { return r.dept; }), by = {};
+  R.forEach(function (r) { var d = r.dept || '（空）', s = FG.actState(r).s; by[d] = by[d] || [0, 0, 0]; by[d][s]++; });
+  var mx = Math.max.apply(null, depts.map(function (d) { return d.count; })), bars = '';
+  depts.forEach(function (d) {
+    bars += '<div class="hb"><span class="hl" data-f="dept" data-v="' + esc(d.label) + '">' + esc(d.label) + '</span><div class="hbar" style="width:' + (d.count / mx * 70) + '%">' +
+      [0, 1, 2].map(function (s) { var c = by[d.label][s]; return c ? '<i style="flex:' + c + ';background:' + STC[s] + '" data-f="state" data-v="' + s + '" title="' + STN[s] + ' ' + c + '件">' + c + '</i>' : ''; }).join('') + '</div></div>';
+  });
+  var leg = [0, 1, 2].map(function (s) { return '<span><b style="background:' + STC[s] + '"></b>' + STN[s] + '</span>'; }).join('');
+  var stuck = R.filter(function (r) { return FG.actState(r).s === 0; }).map(function (r) { return { r: r, days: FG.daysSince(r.d, S.today) }; }).sort(function (a, b) { return b.days - a.days; });
+  var tb = stuck.slice(0, 15).map(function (x) {
+    var r = x.r, late = x.days >= C.OLD_DAYS;
+    return '<tr class="' + (late ? 'late' : '') + '" data-open="' + esc(FG.keyOf(r)) + '"><td class="nw">' + (late ? '🔴 ' : '') + x.days + '日</td><td class="nw">' + esc(r.d) + '</td><td>' + esc(r.cust) + '</td><td class="nw">' + esc(r.pn) + '</td><td>' + esc(r.content) + '</td><td>' + esc(r.dept) + '</td><td class="ct">' + esc(r.doc) + '</td></tr>';
+  }).join('');
+  var rep = FG.countBy(R, function (r) { return r.pn; }).filter(function (x) { return x.count >= 2; }).slice(0, 8);
+  var rp = rep.map(function (x) { var ds = R.filter(function (r) { return r.pn === x.label; }).map(function (r) { return r.d.slice(5); }).sort().join('・'); var cs = FG.countBy(R.filter(function (r) { return r.pn === x.label; }), function (r) { return r.cb; }).map(function (y) { return y.label; }).join('・'); return '<tr data-f="pn" data-v="' + esc(x.label) + '"><td class="nw">' + esc(x.label) + '</td><td class="ct"><b>' + x.count + '回</b></td><td>' + esc(cs) + '</td><td class="nw">' + esc(ds) + '</td></tr>'; }).join('');
+  return '<div class="m4leg">' + leg + '</div><div class="hbs">' + bars + '</div><p class="hint">進み具合は「発生対策」「流出対策」の文面から自動で見分けた目安です（「調査中」「要因特定後、立案」「検討中」＝止まっている／「暫定」「案」＝暫定）。</p>' +
+    '<h3>🔴 対策が止まっている件（古い順。' + C.OLD_DAYS + '日超は赤）' + (stuck.length > 15 ? '　上位15件／' + stuck.length + '件' : '') + '</h3>' +
+    (tb ? '<div class="tw"><table class="lst"><thead><tr><th>経過</th><th>発生日</th><th>顧客</th><th>品番</th><th>不具合内容</th><th>責任部署</th><th>対策書</th></tr></thead><tbody>' + tb + '</tbody></table></div>' : '<p class="ok">✅ 止まっている件はありません</p>') +
+    '<h3>🔁 同じ品番の再発（真因が潰れていない疑い）</h3>' + (rp ? '<div class="tw"><table class="lst"><thead><tr><th>品番</th><th>回数</th><th>不具合内容</th><th>発生月日</th></tr></thead><tbody>' + rp + '</tbody></table></div>' : '<p class="ok">✅ 再発している品番はありません</p>');
+}
+
+/* ---------- 一覧 ---------- */
+function listHtml(R) {
+  var rows = R.slice(0, S.listN).map(function (r) {
+    var st = FG.actState(r).s;
+    return '<tr data-open="' + esc(FG.keyOf(r)) + '"><td class="nw">' + esc(r.d) + '</td><td>' + esc(r.cust) + '</td><td class="nw">' + esc(r.pn) + '</td><td>' + esc(r.dest) + '</td><td>' + esc(r.dept) + '</td><td>' + esc(r.content) + '</td><td class="ct"><span class="m4t" style="background:' + (M4C[r.m4] || '#999') + '">' + esc(r.m4) + '</span></td><td class="ct"><span class="dot" style="background:' + STC[st] + '" title="' + STN[st] + '"></span></td><td class="ct">' + esc(r.doc) + '</td></tr>';
+  }).join('');
+  return '<div class="tw"><table class="lst"><thead><tr><th>発生日</th><th>顧客名</th><th>品番</th><th>流出先</th><th>責任部署</th><th>不具合内容</th><th>4M</th><th>対策</th><th>対策書</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    (R.length > S.listN ? '<p class="ct"><button class="btn" id="more">もっと見る（残り ' + (R.length - S.listN) + '件）</button></p>' : '') + (R.length ? '' : '<p class="empty">条件に合う不具合はありません</p>');
+}
+
+/* ---------- 全体の描き直し ---------- */
+function render() {
+  head();
+  var R = filtered();
+  $('filters').innerHTML = filtersHtml();
+  $('fcount').textContent = R.length + ' / ' + S.recs.length + ' 件';
+  if (!S.recs.length) {
+    $('main').innerHTML = '<section class="card first"><h2>はじめに：データを入れましょう</h2><p>① 下のボタンで「ひな形」か「初回用Excel」を用意 → ② Excelに不具合を入力 → ③ 「📤 Excelで追加・上書き」で選ぶ。これだけです。<br>共有（みんなで見る）には ⚙ 設定でGASのURLと合言葉を入れます。</p><p><button class="btn pri" data-act="upload">📤 Excelで追加・上書き</button> <button class="btn" data-act="tpl">ひな形（Excel）をダウンロード</button> <button class="btn" data-act="settings">⚙ 設定（共有）</button></p></section>';
+    return;
+  }
+  $('main').innerHTML =
+    '<section class="card"><div class="hd"><h2>📌 いまの状況</h2></div>' + kpiHtml(R) + '</section>' +
+    '<section class="card"><div class="hd"><h2>① パレート図　<small>何から潰すか（重点管理）</small></h2></div>' + paretoHtml(R) + '</section>' +
+    '<section class="card"><div class="hd"><h2>② 層別マトリクス図　<small>どこに偏っているか</small></h2></div>' + matrixHtml(R) + '</section>' +
+    '<section class="card"><div class="hd"><h2>③ 推移と管理図　<small>ふだんと違う月はいつか</small></h2></div>' + trendHtml(R) + '</section>' +
+    '<section class="card"><div class="hd"><h2>④ 連関図　<small>なぜ起きて、なぜ流出したか</small></h2></div>' + relationHtml(R) + '</section>' +
+    '<section class="card" id="sec5"><div class="hd"><h2>⑤ 対策の進み具合　<small>止まっている件を見える化</small></h2></div>' + actionHtml(R) + '</section>' +
+    '<section class="card"><div class="hd"><h2>⑥ 不具合一覧　<small>行をタップで詳細</small></h2></div>' + listHtml(R) + '</section>';
+}
+
+/* ---------- 詳細 ---------- */
+function openDetail(key) {
+  var r = S.recs.filter(function (x) { return FG.keyOf(x) === key; })[0]; if (!r) return;
+  var st = FG.actState(r);
+  function row(a, b) { return '<tr><th>' + a + '</th><td>' + esc(b).replace(/\n/g, '<br>') + '</td></tr>'; }
+  var same = S.recs.filter(function (x) { return x.pn === r.pn && FG.keyOf(x) !== key; });
+  $('dlgDetailBody').innerHTML = '<h3>' + esc(r.cust) + '　' + esc(r.pn) + '</h3><p><span class="m4t" style="background:' + (M4C[r.m4] || '#999') + '">' + esc(r.m4) + '</span> <span class="dot" style="background:' + STC[st.s] + '"></span> ' + STN[st.s] + '　' + FG.daysSince(r.d, S.today) + '日経過</p><table class="det">' +
+    row('発生日', r.d) + row('流出先', r.dest) + row('区分', r.kbn) + row('責任部署', r.dept) + row('不具合内容', r.content) + row('発生要因', r.cause) + row('発生対策', r.causeAct) + row('流出要因', r.out) + row('流出対策', r.outAct) + row('対策書', r.doc) + '</table>' +
+    (same.length ? '<h4>🔁 同じ品番の他の不具合（' + same.length + '件）</h4><ul>' + same.map(function (x) { return '<li>' + esc(x.d) + '　' + esc(x.content) + '</li>'; }).join('') + '</ul>' : '');
+  $('dlgDetail').showModal();
+}
+
+/* ---------- Excelのダウンロード／アップロード ---------- */
+function download(u8, name) {
+  var b = new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function dlTemplate() { download(FG.writeXlsx([]), '不具合データ_ひな形.xlsx'); }
+function dlData() {
+  if (!S.recs.length) { toast('まだデータがありません'); return; }
+  var recs = S.recs.slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+  download(FG.writeXlsx(recs), '不具合データ_' + S.today + (S.local ? '' : '_第' + S.ver + '版') + '.xlsx');
+}
+function openUpload() {
+  S.pend = null; $('upBody').innerHTML = upIntro(); $('upGo').style.display = 'none'; $('upKeyRow').style.display = 'none'; $('dlgUp').showModal(); bindUp();
+}
+function upIntro() {
+  return '<ol class="steps"><li><b>いまのデータ（またはひな形）をダウンロード</b><br><button class="btn" data-act="dldata">📥 いまのデータをExcelで</button> <button class="btn" data-act="tpl">ひな形（空）</button></li>' +
+    '<li><b>Excelの一番下に、新しい不具合を1行ずつ足す</b>（古い行を直してもOK＝同じ「発生日・顧客・品番・内容」の行は上書き）<br><span class="hint">4M・区分・対策書はプルダウンで選べます。</span></li>' +
+    '<li><b>保存したExcelをここで選ぶ</b><br><input type="file" id="upFile" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><div id="upDrop" class="drop">ここにExcelをドロップ（またはタップして選ぶ）</div></li></ol>' +
+    '<p class="hint">選んだあと、登録する前に内容を確認できます。エラー行は赤で出て、登録されません（ポカヨケ）。消したい行は「履歴」で元の版に戻せます。</p>';
+}
+function handleFile(f) {
+  if (!f) return;
+  if (/\.xls$/i.test(f.name)) { $('upBody').innerHTML = upIntro() + '<p class="bad">⚠ 古い形式（.xls）は読めません。Excelで「名前を付けて保存」→「Excelブック（.xlsx）」にしてください。</p>'; bindUp(); return; }
+  $('upBody').innerHTML = '<p>読み込み中…</p>';
+  readBuf(f).then(function (buf) { S.upBuf = buf; return FG.parseUpload(buf, S.recs, S.today); }).then(showPreview).catch(function (e) {
+    $('upBody').innerHTML = upIntro() + '<p class="bad">⚠ ' + esc(e.message || e) + '</p>'; bindUp();
+  });
+}
+function readBuf(f) { // 1回だけ読む（失敗したらFileReader）
+  return f.arrayBuffer().catch(function () { return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = function () { rej(new Error('ファイルを読めませんでした')); }; fr.readAsArrayBuffer(f); }); });
+}
+function showPreview(p) {
+  S.pend = p; var s = p.sum, ok = s.new + s.upd;
+  var tb = p.rows.slice().sort(function (a, b) { var o = { err: 0, upd: 1, new: 2, same: 3 }; return o[a.status] - o[b.status] || a.line - b.line; }).slice(0, 200).map(function (x) {
+    var lab = { err: '❌ エラー', upd: '🔄 上書き', new: '🆕 新規', same: '＝ 変更なし' }[x.status];
+    return '<tr class="u-' + x.status + '"><td class="nw">' + x.line + '行目</td><td class="nw">' + lab + '</td><td class="nw">' + esc(x.rec.d || '') + '</td><td>' + esc(x.rec.cust) + '</td><td class="nw">' + esc(x.rec.pn) + '</td><td>' + esc(x.rec.content) + '</td><td class="' + (x.status === 'err' ? 'bad' : 'hint') + '">' + esc(x.msg.join(' ／ ')) + '</td></tr>';
+  }).join('');
+  $('upBody').innerHTML = '<div class="sum"><div class="g"><b>' + s.new + '</b>新規</div><div class="y"><b>' + s.upd + '</b>上書き</div><div><b>' + s.same + '</b>変更なし</div><div class="' + (s.err ? 'r' : '') + '"><b>' + s.err + '</b>エラー</div></div>' +
+    (s.err ? '<p class="bad">❌ エラー行は登録されません。Excelを直して選び直してください。それ以外の行だけ先に登録することもできます。</p>' : '') +
+    (ok ? '' : '<p class="hint">登録する行がありません。</p>') +
+    '<div class="tw" style="max-height:38vh"><table class="lst"><thead><tr><th>行</th><th>判定</th><th>発生日</th><th>顧客</th><th>品番</th><th>内容</th><th>メモ</th></tr></thead><tbody>' + tb + '</tbody></table></div>' +
+    '<p><button class="btn" id="upAgain">別のファイルを選ぶ</button></p>';
+  $('upGo').style.display = ok ? '' : 'none'; $('upGo').textContent = ok + '件を登録する' + (S.cfg.url ? '（共有に送る）' : '（この端末だけ）');
+  $('upKeyRow').style.display = ok && S.cfg.url ? '' : 'none';
+  $('upAgain').onclick = function () { $('upBody').innerHTML = upIntro(); bindUp(); $('upGo').style.display = 'none'; $('upKeyRow').style.display = 'none'; };
+}
+function bindUp() {
+  var f = $('upFile'), d = $('upDrop'); if (!f) return;
+  f.onchange = function () { handleFile(f.files[0]); };
+  d.onclick = function () { f.click(); };
+  d.ondragover = function (e) { e.preventDefault(); d.classList.add('on'); };
+  d.ondragleave = function () { d.classList.remove('on'); };
+  d.ondrop = function (e) { e.preventDefault(); d.classList.remove('on'); handleFile(e.dataTransfer.files[0]); };
+}
+function doRegister() {
+  var p = S.pend; if (!p) return;
+  var next = FG.applyUpload(S.recs, p.rows), n = p.sum.new + p.sum.upd;
+  if (!S.cfg.url) { S.recs = next; S.local = true; S.at = new Date().toISOString(); saveData(); $('dlgUp').close(); toast('✓ ' + n + '件を登録しました（この端末だけ）'); render(); return; }
+  var key = $('upKey').value; if (!key) { toast('更新の合言葉を入れてください'); return; }
+  $('upGo').disabled = true; $('upGo').textContent = '送っています…';
+  var data = JSON.stringify(next.map(function (r) { var o = {}; FG.KEYS.forEach(function (k) { o[k] = r[k]; }); return o; }));
+  gas({ action: 'put', key: key, base: S.local ? S.ver : S.ver, data: data, count: next.length, note: n + '件追加・上書き' }, 60000).then(function (j) {
+    if (j.ok) { S.recs = next; S.ver = j.m.ver; S.at = j.m.at; S.local = false; saveData(); $('dlgUp').close(); toast('✓ 第' + S.ver + '版として共有しました（' + n + '件）'); render(); return; }
+    if (j.err === 'conflict') { // 他の人が先に更新 → 最新を取り直して判定をやり直す
+      return gas({ action: 'get' }).then(function (g) {
+        if (!g.ok) throw new Error(gerr(g));
+        S.recs = JSON.parse(g.data).map(FG.fix); S.ver = g.m.ver; S.at = g.m.at; S.local = false; saveData(); render();
+        return FG.parseUpload(S.upBuf, S.recs, S.today).then(function (p2) { showPreview(p2); toast('他の人が先に更新していました。最新に合わせて内容を確認し直しました。もう一度「登録」を押してください'); });
+      });
+    }
+    throw new Error(gerr(j));
+  }).catch(function (e) { toast('⚠ ' + e.message); }).then(function () { $('upGo').disabled = false; if (S.pend) $('upGo').textContent = (p.sum.new + p.sum.upd) + '件を登録する（共有に送る）'; });
+}
+
+/* ---------- 設定・履歴 ---------- */
+function openSettings() {
+  $('sUrl').value = S.cfg.url; $('sKey').value = S.cfg.key; $('sAuto').checked = S.cfg.auto !== '0'; $('sMsg').textContent = ''; $('dlgSet').showModal();
+}
+function saveSettings() {
+  S.cfg.url = $('sUrl').value.trim(); S.cfg.key = $('sKey').value; S.cfg.auto = $('sAuto').checked ? '1' : '0'; saveCfg(); S.err = '';
+}
+function testSettings() {
+  saveSettings(); $('sMsg').textContent = '確認中…';
+  if (!S.cfg.url) { $('sMsg').textContent = 'URLを入れてください'; return; }
+  gas({ action: 'info' }).then(function (j) { $('sMsg').innerHTML = j.ok ? '<span class="ok">✓ つながりました。' + (j.m && j.m.ver ? '共有データ 第' + j.m.ver + '版（' + j.m.count + '件）' : '共有データはまだ空です') + (j.send ? '　<b>更新の合言葉でした</b>（閲覧用には更新の合言葉を入れないでください）' : '') + '</span>' : '<span class="bad">⚠ ' + esc(gerr(j)) + '</span>'; })
+    .catch(function (e) { $('sMsg').innerHTML = '<span class="bad">⚠ ' + esc(e.message) + '</span>'; });
+}
+function openHist() {
+  if (!S.cfg.url) { toast('共有が設定されていません'); return; }
+  $('histBody').innerHTML = '読み込み中…'; $('dlgHist').showModal();
+  gas({ action: 'hist' }).then(function (j) {
+    if (!j.ok) throw new Error(gerr(j));
+    S.histVer = j.m.ver;
+    $('histBody').innerHTML = '<table class="lst"><thead><tr><th>版</th><th>日時</th><th>件数</th><th>内容</th><th></th></tr></thead><tbody>' + j.hist.slice().reverse().map(function (h) { return '<tr><td>第' + h.ver + '版</td><td class="nw">' + esc(fmtAt(h.at)) + '</td><td>' + h.count + '</td><td>' + esc(h.note || '') + '</td><td>' + (h.ver === S.ver ? '現在' : '<button class="btn" data-rb="' + h.ver + '">この版に戻す</button>') + '</td></tr>'; }).join('') + '</tbody></table><p class="hint">「戻す」は新しい版として戻します（履歴は消えません）。更新の合言葉が必要です。</p><label>更新の合言葉 <input type="password" id="rbKey"></label>';
+  }).catch(function (e) { $('histBody').innerHTML = '<p class="bad">⚠ ' + esc(e.message) + '</p>'; });
+}
+function rollback(ver) {
+  var key = $('rbKey').value; if (!key) { toast('更新の合言葉を入れてください'); return; }
+  if (!confirm('第' + ver + '版の内容に戻します。よろしいですか？')) return;
+  gas({ action: 'rollback', key: key, to: ver, base: S.histVer }).then(function (j) {
+    if (!j.ok) throw new Error(gerr(j));
+    $('dlgHist').close(); toast('✓ 第' + ver + '版の内容を、第' + j.m.ver + '版として戻しました'); S.ver = -1; pull(true);
+  }).catch(function (e) { toast('⚠ ' + e.message); });
+}
+
+/* ---------- イベント ---------- */
+function quick(q) {
+  var d = new Date(), t = S.today;
+  if (q === 'all') { delete S.F.from; delete S.F.to; }
+  else if (q === 'm0') { S.F.from = t.slice(0, 7) + '-01'; delete S.F.to; }
+  else if (q === 'm3') { var x = new Date(d.getFullYear(), d.getMonth() - 2, 1); S.F.from = x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-01'; delete S.F.to; }
+  else if (q === 'y') { S.F.from = t.slice(0, 4) + '-01-01'; delete S.F.to; }
+  render();
+}
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  var f = t.closest('[data-f]');
+  if (f && !t.closest('dialog')) {
+    var ks = f.dataset.f.split('\u0002'), vs = f.dataset.v.split('\u0002');
+    if (ks.length === 1) setF(ks[0], vs[0]); else { var on = ks.every(function (k, i) { return S.F[k] === vs[i]; }); ks.forEach(function (k, i) { if (on) delete S.F[k]; else S.F[k] = vs[i]; }); S.listN = 50; render(); }
+    return;
+  }
+  var o = t.closest('[data-open]'); if (o) { openDetail(o.dataset.open); return; }
+  var c = t.closest('[data-clr]'); if (c) { if (c.dataset.clr === '*') S.F = {}; else delete S.F[c.dataset.clr]; render(); return; }
+  var q = t.closest('[data-q]'); if (q) { quick(q.dataset.q); return; }
+  var a = t.closest('[data-act]');
+  if (a) {
+    var k = a.dataset.act;
+    if (k === 'upload') openUpload(); else if (k === 'tpl') dlTemplate(); else if (k === 'dldata') dlData(); else if (k === 'settings') openSettings(); else if (k === 'refresh') pull(true); else if (k === 'hist') openHist();
+    else if (k === 'print') window.print();
+    if (k === 'upload' || k === 'dldata' || k === 'tpl') setTimeout(bindUp, 0);
+    return;
+  }
+  if (t.id === 'more') { S.listN += 100; render(); return; }
+  var rb = t.closest('[data-rb]'); if (rb) { rollback(+rb.dataset.rb); return; }
+  var cl = t.closest('[data-close]'); if (cl) { $(cl.dataset.close).close(); }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (t.id === 'fFrom') { if (t.value) S.F.from = t.value; else delete S.F.from; render(); }
+  else if (t.id === 'fTo') { if (t.value) S.F.to = t.value; else delete S.F.to; render(); }
+  else if (t.dataset && t.dataset.sel) { if (t.value) S.F[t.dataset.sel] = t.value; else delete S.F[t.dataset.sel]; render(); }
+  else if (t.dataset && t.dataset.axis) { S[{ p: 'pAxis', mRow: 'mRow', mCol: 'mCol' }[t.dataset.axis]] = t.value; render(); }
+});
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'fQ') { var v = e.target.value; clearTimeout(S.qt); S.qt = setTimeout(function () { if (v) S.F.q = v; else delete S.F.q; var pos = v.length; render(); var el = $('fQ'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }, 350); }
+});
+document.addEventListener('mouseover', relHover); document.addEventListener('mouseout', relHover);
+
+function init() {
+  loadLocal();
+  $('ver').textContent = VER;
+  $('upGo').onclick = doRegister;
+  $('sSave').onclick = function () { saveSettings(); $('dlgSet').close(); toast('設定を保存しました'); pull(true); };
+  $('sTest').onclick = testSettings;
+  $('dlgUp').addEventListener('close', function () { S.pend = null; });
+  render();
+  if (S.cfg.url && S.cfg.auto !== '0') {
+    setTimeout(function () { pull(false); }, 1500);
+    window.addEventListener('online', function () { setTimeout(function () { pull(false); }, 1500); });
+    setInterval(function () { if (!document.querySelector('dialog[open]')) pull(false); }, 600000);
+  }
+}
+window.FGAPP = { S: S, render: render, handleFile: handleFile, openUpload: openUpload };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+</body>
+</html>
