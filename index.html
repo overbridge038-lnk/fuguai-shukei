@@ -102,14 +102,14 @@ label.fld{display:block;margin:8px 0;font-size:13px}label.fld input{width:100%;m
 </div>
 
 <dialog id="dlgUp"><div class="dh"><h3>📤 Excelで追加・上書き</h3><button data-close="dlgUp">✕</button></div><div class="db" id="upBody"></div>
-<div class="df"><span id="upKeyRow" style="display:none">更新の合言葉 <input type="password" id="upKey" autocomplete="off"></span><button class="btn" data-close="dlgUp">やめる</button><button class="btn pri" id="upGo" style="display:none"></button></div></dialog>
+<div class="df"><span id="upKeyRow" style="display:none">更新の合言葉 <input type="password" id="upKey" name="fg-upkey" autocomplete="new-password"></span><button class="btn" data-close="dlgUp">やめる</button><button class="btn pri" id="upGo" style="display:none"></button></div></dialog>
 
 <dialog id="dlgDetail"><div class="dh"><h3>不具合の詳細</h3><button data-close="dlgDetail">✕</button></div><div class="db" id="dlgDetailBody"></div></dialog>
 
 <dialog id="dlgSet"><div class="dh"><h3>⚙ 設定（みんなで共有するための準備）</h3><button data-close="dlgSet">✕</button></div><div class="db">
 <p class="hint">GAS（Googleドライブ）の準備は README の手順どおり。URLを空のままにすると、この端末だけで使えます。</p>
 <label class="fld">GASのURL（…/exec）<input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
-<label class="fld">閲覧の合言葉（この端末に保存されます）<input type="password" id="sKey" autocomplete="off"></label>
+<label class="fld">閲覧の合言葉（この端末に保存されます）<input type="password" id="sKey" name="fg-readkey" autocomplete="new-password"></label>
 <label><input type="checkbox" id="sAuto"> 自動で新しい版を確認する（起動時・ネットにつながった時・10分ごと）</label>
 <p id="sMsg"></p></div><div class="df"><button class="btn" id="sTest">つながるか試す</button><button class="btn pri" id="sSave">保存して受け取る</button></div></dialog>
 
@@ -467,7 +467,7 @@ return {
  * ============================================================ */
 (function () {
 'use strict';
-var VER = 'ver2026-12-03a';
+var VER = 'ver2026-12-03b';
 var C = FG.CONFIG;
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -572,7 +572,7 @@ function filtersHtml() {
     '<label>責任部署 <select data-sel="dept">' + opts('dept', DIMS.dept.fn) + '</select></label>' +
     '<label>4M <select data-sel="m4">' + opts('m4', DIMS.m4.fn) + '</select></label>' +
     '<label>区分 <select data-sel="kbn">' + opts('kbn', DIMS.kbn.fn) + '</select></label>' +
-    '<label>検索 <input type="search" id="fQ" placeholder="品番・内容など" value="' + esc(S.F.q || '') + '"></label></div>';
+    '<label>検索 <input type="search" id="fQ" name="fg-q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="品番・内容など" value="' + esc(S.F.q || '') + '"></label></div>';
   var chips = Object.keys(S.F).map(function (k) {
     var v = S.F[k]; if (k === 'state') v = STN[+v];
     return '<span class="chip" data-clr="' + k + '">' + CHIP[k] + '：' + esc(v) + ' ✕</span>';
@@ -920,7 +920,7 @@ function openHist() {
   gas({ action: 'hist' }).then(function (j) {
     if (!j.ok) throw new Error(gerr(j));
     S.histVer = j.m.ver;
-    $('histBody').innerHTML = '<table class="lst"><thead><tr><th>版</th><th>日時</th><th>件数</th><th>内容</th><th></th></tr></thead><tbody>' + j.hist.slice().reverse().map(function (h) { return '<tr><td>第' + h.ver + '版</td><td class="nw">' + esc(fmtAt(h.at)) + '</td><td>' + h.count + '</td><td>' + esc(h.note || '') + '</td><td>' + (h.ver === S.ver ? '現在' : '<button class="btn" data-rb="' + h.ver + '">この版に戻す</button>') + '</td></tr>'; }).join('') + '</tbody></table><p class="hint">「戻す」は新しい版として戻します（履歴は消えません）。更新の合言葉が必要です。</p><label>更新の合言葉 <input type="password" id="rbKey"></label>';
+    $('histBody').innerHTML = '<table class="lst"><thead><tr><th>版</th><th>日時</th><th>件数</th><th>内容</th><th></th></tr></thead><tbody>' + j.hist.slice().reverse().map(function (h) { return '<tr><td>第' + h.ver + '版</td><td class="nw">' + esc(fmtAt(h.at)) + '</td><td>' + h.count + '</td><td>' + esc(h.note || '') + '</td><td>' + (h.ver === S.ver ? '現在' : '<button class="btn" data-rb="' + h.ver + '">この版に戻す</button>') + '</td></tr>'; }).join('') + '</tbody></table><p class="hint">「戻す」は新しい版として戻します（履歴は消えません）。更新の合言葉が必要です。</p><label>更新の合言葉 <input type="password" id="rbKey" autocomplete="new-password"></label>';
   }).catch(function (e) { $('histBody').innerHTML = '<p class="bad">⚠ ' + esc(e.message) + '</p>'; });
 }
 function rollback(ver) {
