@@ -1,0 +1,4 @@
+test/rows.json
+*.xlsx
+dist/shot_*.png
+node_modules/
