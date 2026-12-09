@@ -71,13 +71,33 @@ label.fld{display:block;margin:8px 0;font-size:13px}label.fld input{width:100%;m
 .hbd{min-width:0;font-size:13px}.hh{margin-bottom:2px}.hc{font-weight:700}.hx{margin:2px 0}.hs{color:#64748b;font-size:12px}
 .phs{display:flex;flex-wrap:wrap;gap:8px}.phs .ph{width:150px;height:112px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;background:#f1f5f9;cursor:zoom-in}.phs .ph.na{cursor:default}
 .cam{font-size:11px;color:#475569;background:#f1f5f9;border-radius:6px;padding:0 4px}.warn{color:#b45309;background:#fffbeb;border-radius:8px;padding:6px 10px}
-#dlgPhoto{max-width:96vw;padding:0;border:0;background:#000}#dlgPhoto img{display:block;max-width:96vw;max-height:88vh;margin:auto}#dlgPhoto button{position:absolute;right:6px;top:6px;font-size:20px;padding:4px 12px}
 
 .dcols{display:flex;gap:16px;align-items:flex-start}.dmain{flex:1;min-width:0}.dpics{flex:0 0 310px;position:sticky;top:0}.dpics h4{margin:0 0 6px;font-size:13px}.dpics h4 small{font-weight:400;color:#64748b;margin-left:6px}.dpics.none{color:#94a3b8;font-size:13px;border:2px dashed #e2e8f0;border-radius:10px;padding:14px;text-align:center}
 .dpics .phs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dpics .phs .ph{width:100%;height:100px}.dpics .phs .ph:first-child{grid-column:1/3;height:170px}.dpics .phs .ph:first-child:nth-last-child(2n+0){}
 .dmain h3{margin-top:0}@media(max-width:760px){.dcols{flex-direction:column-reverse}.dpics{flex:none;width:100%;position:static}}
-#dlgPhoto .zn{top:50%;transform:translateY(-50%);font-size:26px;padding:10px 14px}#dlgPhoto .zn.l{left:6px;right:auto}#dlgPhoto .zn.r{right:6px}#phNo{position:absolute;left:10px;top:10px;color:#fff;background:rgba(0,0,0,.55);padding:2px 10px;border-radius:8px}
 .delbox{margin-top:16px;padding-top:12px;border-top:1px dashed #e2e8f0}.btn.dng{border-color:#dc2626;color:#dc2626;background:#fff}.btn.dng:hover{background:#fef2f2}.delask{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:13px}.delask p{margin:0 0 8px}
+
+/* いま手を打つ件 */
+.focus{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}@media(max-width:1000px){.focus{grid-template-columns:1fr}}
+.fpanel{scroll-margin-top:190px;border:2px solid #e2e8f0;border-radius:14px;padding:12px;background:#fff}.fpanel.red{border-color:#fca5a5;background:#fffafa}.fpanel.amber{border-color:#fcd34d;background:#fffdf5}
+.fhead{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}.fhead small{color:#64748b;font-weight:400}.fhead .btn{margin-left:auto}
+.fnum{font-size:40px;font-weight:800;line-height:1}.fnum small{font-size:15px;margin-left:2px}.red .fnum{color:#dc2626}.amber .fnum{color:#b45309}
+.agebar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin-bottom:10px}.agebar i{display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0}
+.age{display:inline-block;color:#fff;font-weight:700;border-radius:6px;padding:2px 6px;min-width:44px;max-width:120px;font-size:12px}
+.cnt{font-weight:800;color:#b45309;font-size:15px}.dots{color:#f59e0b;letter-spacing:1px;font-size:12px}.btn.sm{padding:5px 10px;font-size:13px}
+.kpi[data-go]:hover{box-shadow:0 0 0 2px #93c5fd}.flash{animation:fl 1.6s}@keyframes fl{0%,40%{box-shadow:0 0 0 4px #60a5fa}100%{box-shadow:none}}
+/* 詳細：画面いっぱい */
+#dlgDetail{width:98vw;max-width:98vw;height:96vh;max-height:96vh;display:none;flex-direction:column}#dlgDetail[open]{display:flex}
+#dlgDetail .dh h3{font-size:18px}#dlgDetail .db{flex:1;max-height:none;font-size:16px;padding:18px 24px}
+#dlgDetail .dmain h3{font-size:22px}#dlgDetail .det th{width:120px;font-size:15px;padding:10px 12px}#dlgDetail .det td{font-size:16px;padding:10px 12px;line-height:1.6}
+#dlgDetail .dcols{gap:24px}#dlgDetail .dpics{flex:0 0 44%}#dlgDetail .dpics h4{font-size:16px}
+#dlgDetail .dpics .phs{gap:10px}#dlgDetail .dpics .phs .ph{height:22vh}#dlgDetail .dpics .phs .ph:first-child{height:46vh;object-fit:contain;background:#f1f5f9}
+/* 写真の拡大：画面いっぱい、タップで閉じる */
+#dlgPhoto{width:100vw;height:100vh;max-width:100vw;max-height:100vh;margin:0;border-radius:0;background:rgba(0,0,0,.94);box-shadow:none;display:none;align-items:center;justify-content:center;cursor:zoom-out}#dlgPhoto[open]{display:flex}
+#dlgPhoto::backdrop{background:rgba(0,0,0,.94)}#dlgPhoto #phBig{width:100vw;height:100vh;object-fit:contain}
+#dlgPhoto .zn{position:absolute;top:50%;transform:translateY(-50%);font-size:34px;padding:18px 16px;background:rgba(255,255,255,.18);color:#fff;border:none;border-radius:10px;cursor:pointer}#dlgPhoto .zn.l{left:10px;right:auto}#dlgPhoto .zn.r{right:10px}
+#phNo{position:absolute;left:12px;top:12px;color:#fff;background:rgba(0,0,0,.55);padding:3px 12px;border-radius:8px;font-size:15px}
+#phHint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.55);padding:4px 14px;border-radius:999px;font-size:14px;pointer-events:none}
 @media print{body{background:#fff;padding:0}.filters,header .hbtn,.qb,.ctl select,details,#toast{display:none}.card{box-shadow:none;border:1px solid #e2e8f0;break-inside:avoid}}
 @media(max-width:700px){body{padding:8px}.card{padding:12px}.hl{width:80px}}
 </style>
@@ -118,7 +138,7 @@ label.fld{display:block;margin:8px 0;font-size:13px}label.fld input{width:100%;m
 <dialog id="dlgUp"><div class="dh"><h3>📤 Excelで追加・上書き</h3><button data-close="dlgUp">✕</button></div><div class="db" id="upBody"></div>
 <div class="df"><span id="upKeyRow" style="display:none">更新の合言葉 <input type="password" id="upKey" name="fg-upkey" autocomplete="new-password"></span><button class="btn" data-close="dlgUp">やめる</button><button class="btn pri" id="upGo" style="display:none"></button></div></dialog>
 
-<dialog id="dlgPhoto"><button data-close="dlgPhoto">✕ とじる</button><img id="phBig" alt="不具合写真"><button id="phPrev" class="zn l" data-zn="-1">◀</button><button id="phNext" class="zn r" data-zn="1">▶</button><span id="phNo"></span></dialog>
+<dialog id="dlgPhoto"><img id="phBig" alt="不具合写真"><span id="phHint">写真をタップで閉じる</span><button id="phPrev" class="zn l" data-zn="-1">◀</button><button id="phNext" class="zn r" data-zn="1">▶</button><span id="phNo"></span></dialog>
 <dialog id="dlgDetail"><div class="dh"><h3>不具合の詳細</h3><button data-close="dlgDetail">✕</button></div><div class="db" id="dlgDetailBody"></div></dialog>
 
 <dialog id="dlgSet"><div class="dh"><h3>⚙ 設定（みんなで共有するための準備）</h3><button data-close="dlgSet">✕</button></div><div class="db">
@@ -679,7 +699,7 @@ return {
  * ============================================================ */
 (function () {
 'use strict';
-var VER = 'ver2026-12-03f';
+var VER = 'ver2026-12-09a';
 var C = FG.CONFIG;
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -984,13 +1004,13 @@ function kpiHtml(R) {
   var m4 = FG.countBy(R, function (r) { return r.m4; });
   var bar = m4.map(function (x) { return '<i title="' + esc(x.label) + ' ' + x.count + '件" style="width:' + (n ? x.count / n * 100 : 0) + '%;background:' + (M4C[x.label] || '#999') + '" data-f="m4" data-v="' + esc(x.label) + '"></i>'; }).join('');
   var leg = m4.map(function (x) { return '<span><b style="background:' + (M4C[x.label] || '#999') + '"></b>' + esc(x.label) + ' ' + x.count + '（' + (n ? Math.round(x.count / n * 100) : 0) + '%）</span>'; }).join('');
-  function tile(cls, num, lbl, sub, f) { return '<div class="kpi ' + cls + '"' + (f ? ' data-f="' + f[0] + '" data-v="' + f[1] + '" style="cursor:pointer"' : '') + '><div class="num">' + num + '</div><div class="lbl">' + lbl + '</div><div class="sub">' + sub + '</div></div>'; }
+  function tile(cls, num, lbl, sub, f, go) { return '<div class="kpi ' + cls + '"' + (f ? ' data-f="' + f[0] + '" data-v="' + f[1] + '" style="cursor:pointer"' : '') + (go ? ' data-go="' + go + '" style="cursor:pointer"' : '') + '><div class="num">' + num + '</div><div class="lbl">' + lbl + '</div><div class="sub">' + sub + '</div></div>'; }
   return '<div class="kpis">' +
     tile('', n, '不具合 件数', '全体 ' + all.length + '件中') +
     tile(cT > cP ? 'warn' : '', cT + '<small>件</small>', '今月（' + thisM + '）', '先月 ' + cP + '件 ' + (cT > cP ? '▲増' : cT < cP ? '▼減' : '＝')) +
-    tile(st[0] ? 'bad' : 'good', st[0] + '<small>件</small>', '対策が止まっている', (late ? '<b class="bad">' + C.OLD_DAYS + '日超 ' + late + '件</b>　' : '') + 'クリックで一覧', ['state', 0]) +
+    tile(st[0] ? 'bad' : 'good', st[0] + '<small>件</small>', '🔴 対策が止まっている', (late ? '<b class="bad">' + C.OLD_DAYS + '日超 ' + late + '件</b>　' : '') + '▼ 下で中身を見る', null, 'fStuck') +
     tile('', (n ? Math.round(doc / n * 100) : 0) + '<small>%</small>', '対策書あり率', doc + ' / ' + n + '件') +
-    tile(rep ? 'warn' : '', rep + '<small>品番</small>', '同じ品番の再発', '2回以上 ＝ 真因が潰れていない疑い') +
+    tile(rep ? 'warn' : '', rep + '<small>品番</small>', '🔁 同じ品番の再発', '2回以上 ＝ 真因が潰れていない疑い　▼ 下で中身を見る', null, 'fRep') +
     '</div><div class="m4bar">' + bar + '</div><div class="m4leg">' + leg + '</div>';
 }
 
@@ -1163,17 +1183,36 @@ function actionHtml(R) {
       [0, 1, 2].map(function (s) { var c = by[d.label][s]; return c ? '<i style="flex:' + c + ';background:' + STC[s] + '" data-f="state" data-v="' + s + '" title="' + STN[s] + ' ' + c + '件">' + c + '</i>' : ''; }).join('') + '</div></div>';
   });
   var leg = [0, 1, 2].map(function (s) { return '<span><b style="background:' + STC[s] + '"></b>' + STN[s] + '</span>'; }).join('');
+  return '<div class="m4leg">' + leg + '</div><div class="hbs">' + bars + '</div><p class="hint">進み具合は「発生対策」「流出対策」の文面から自動で見分けた目安です（「調査中」「要因特定後、立案」「検討中」＝止まっている／「暫定」「案」＝暫定）。止まっている件の中身と、同じ品番の再発は、上の「🚨 いま手を打つ件」で見られます。</p>';
+}
+
+/* ---------- いま手を打つ件（いまの状況の🔴・🔁と同じ数。絞り込みに連動） ---------- */
+var AGE = [[180, '半年超', '#7f1d1d'], [90, '90日超', '#b91c1c'], [30, '30日超', '#ef4444'], [0, '30日以内', '#fca5a5']];
+function ageOf(d) { for (var i = 0; i < AGE.length; i++) if (d >= AGE[i][0]) return AGE[i]; return AGE[3]; }
+function focusHtml(R) {
   var stuck = R.filter(function (r) { return FG.actState(r).s === 0; }).map(function (r) { return { r: r, days: FG.daysSince(r.d, S.today) }; }).sort(function (a, b) { return b.days - a.days; });
-  var tb = stuck.slice(0, 15).map(function (x) {
-    var r = x.r, late = x.days >= C.OLD_DAYS;
-    return '<tr class="' + (late ? 'late' : '') + '" data-open="' + esc(FG.keyOf(r)) + '"><td class="nw">' + (late ? '🔴 ' : '') + x.days + '日</td><td class="nw">' + esc(r.d) + '</td><td>' + esc(r.cust) + '</td><td class="nw">' + esc(r.pn) + '</td><td>' + esc(r.content) + '</td><td>' + esc(r.dept) + '</td><td class="ct">' + esc(r.doc) + '</td></tr>';
+  var reps = FG.countBy(R, function (r) { return r.pn; }).filter(function (x) { return x.count >= 2; });
+  var bands = AGE.map(function (a) { return { a: a, n: stuck.filter(function (x) { return ageOf(x.days) === a; }).length }; });
+  var sb = stuck.length ? '<div class="agebar">' + bands.map(function (b) { return b.n ? '<i style="flex:' + b.n + ';background:' + b.a[2] + '" title="' + b.a[1] + ' ' + b.n + '件">' + b.n + '</i>' : ''; }).join('') + '</div><div class="m4leg">' + bands.map(function (b) { return '<span><b style="background:' + b.a[2] + '"></b>' + b.a[1] + ' ' + b.n + '件</span>'; }).join('') + '</div>' : '';
+  var maxD = stuck.length ? stuck[0].days : 1, nS = S.stuckAll ? stuck.length : 10;
+  var tb = stuck.slice(0, nS).map(function (x) {
+    var r = x.r, ag = ageOf(x.days);
+    return '<tr data-open="' + esc(FG.keyOf(r)) + '"><td class="nw"><span class="age" style="background:' + ag[2] + ';width:' + Math.max(18, x.days / maxD * 100) + '%">' + x.days + '日</span></td><td class="nw">' + esc(r.d) + '</td><td>' + esc(r.cust) + '</td><td class="nw">' + esc(r.pn) + '</td><td>' + esc(r.content) + '</td><td>' + esc(r.dept) + '</td></tr>';
   }).join('');
-  var rep = FG.countBy(R, function (r) { return r.pn; }).filter(function (x) { return x.count >= 2; }).slice(0, 8);
-  var rp = rep.map(function (x) { var ds = R.filter(function (r) { return r.pn === x.label; }).map(function (r) { return r.d.slice(5); }).sort().join('・'); var cs = FG.countBy(R.filter(function (r) { return r.pn === x.label; }), function (r) { return r.cb; }).map(function (y) { return y.label; }).join('・'); return '<tr data-f="pn" data-v="' + esc(x.label) + '"><td class="nw">' + esc(x.label) + '</td><td class="ct"><b>' + x.count + '回</b></td><td>' + esc(cs) + '</td><td class="nw">' + esc(ds) + '</td></tr>'; }).join('');
-  return '<div class="m4leg">' + leg + '</div><div class="hbs">' + bars + '</div><p class="hint">進み具合は「発生対策」「流出対策」の文面から自動で見分けた目安です（「調査中」「要因特定後、立案」「検討中」＝止まっている／「暫定」「案」＝暫定）。</p>' +
-    '<h3>🔴 対策が止まっている件（古い順。' + C.OLD_DAYS + '日超は赤）' + (stuck.length > 15 ? '　上位15件／' + stuck.length + '件' : '') + '</h3>' +
-    (tb ? '<div class="tw"><table class="lst"><thead><tr><th>経過</th><th>発生日</th><th>顧客</th><th>品番</th><th>不具合内容</th><th>責任部署</th><th>対策書</th></tr></thead><tbody>' + tb + '</tbody></table></div>' : '<p class="ok">✅ 止まっている件はありません</p>') +
-    '<h3>🔁 同じ品番の再発（真因が潰れていない疑い）</h3>' + (rp ? '<div class="tw"><table class="lst"><thead><tr><th>品番</th><th>回数</th><th>不具合内容</th><th>発生月日</th></tr></thead><tbody>' + rp + '</tbody></table></div>' : '<p class="ok">✅ 再発している品番はありません</p>');
+  var nR = S.repAll ? reps.length : 8;
+  var rp = reps.slice(0, nR).map(function (x) {
+    var rs = R.filter(function (r) { return r.pn === x.label; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+    var cs = FG.countBy(rs, function (r) { return r.cb; }).map(function (y) { return y.label; }).join('・');
+    var last = rs[rs.length - 1].d, open = rs.filter(function (r) { return FG.actState(r).s === 0; }).length;
+    return '<tr data-f="pn" data-v="' + esc(x.label) + '"><td class="nw"><b>' + esc(x.label) + '</b><br><small>' + esc(rs[0].cust) + '</small></td><td class="nw"><span class="cnt">' + x.count + '回</span> <span class="dots">' + new Array(Math.min(x.count, 8) + 1).join('●') + '</span></td><td>' + esc(cs) + '</td><td class="nw">' + esc(last) + (open ? '<br><b class="bad">止まっている ' + open + '件</b>' : '') + '</td></tr>';
+  }).join('');
+  return '<p class="hint">いまの状況の <b class="bad">🔴対策が止まっている</b> と <b style="color:#b45309">🔁同じ品番の再発</b> の中身です。上の絞り込みに合わせて数も変わります。行をタップで詳細（再発は、その品番で絞り込み）。</p>' +
+    '<div class="focus">' +
+    '<div class="fpanel red" id="fStuck"><div class="fhead"><span class="fnum">' + stuck.length + '<small>件</small></span><span><b>🔴 対策が止まっている</b><br><small>「調査中」「検討中」のまま。古い順。色が濃いほど長く止まっている</small></span>' + (stuck.length ? '<button class="btn sm" data-f="state" data-v="0">この' + stuck.length + '件で絞り込む</button>' : '') + '</div>' + sb +
+    (tb ? '<div class="tw"><table class="lst"><thead><tr><th>止まっている日数</th><th>発生日</th><th>顧客</th><th>品番</th><th>不具合内容</th><th>責任部署</th></tr></thead><tbody>' + tb + '</tbody></table></div>' + (stuck.length > 10 ? '<p class="ct"><button class="btn sm" data-fmore="stuck">' + (S.stuckAll ? '上位10件だけにする' : 'すべて見る（' + stuck.length + '件）') + '</button></p>' : '') : '<p class="ok">✅ 止まっている件はありません</p>') + '</div>' +
+    '<div class="fpanel amber" id="fRep"><div class="fhead"><span class="fnum">' + reps.length + '<small>品番</small></span><span><b>🔁 同じ品番の再発</b><br><small>2回以上 ＝ 真因が潰れていない疑い。回数の多い順</small></span></div>' +
+    (rp ? '<div class="tw"><table class="lst"><thead><tr><th>品番</th><th>回数</th><th>不具合内容</th><th>最後の発生</th></tr></thead><tbody>' + rp + '</tbody></table></div>' + (reps.length > 8 ? '<p class="ct"><button class="btn sm" data-fmore="rep">' + (S.repAll ? '上位8品番だけにする' : 'すべて見る（' + reps.length + '品番）') + '</button></p>' : '') : '<p class="ok">✅ 再発している品番はありません</p>') + '</div>' +
+    '</div>';
 }
 
 /* ---------- 一覧 ---------- */
@@ -1227,6 +1266,7 @@ function render() {
   $('main').innerHTML =
     '<section class="card" id="hotsec"><div class="hd"><h2>🔥 先週の不具合　<small>旬な不具合（絞り込みに関係なく全データから）</small></h2></div>' + hotHtml() + '</section>' +
     '<section class="card"><div class="hd"><h2>📌 いまの状況</h2></div>' + kpiHtml(R) + '</section>' +
+    '<section class="card" id="focussec"><div class="hd"><h2>🚨 いま手を打つ件　<small>いまの状況の🔴と🔁の中身</small></h2></div>' + focusHtml(R) + '</section>' +
     '<section class="card"><div class="hd"><h2>① パレート図　<small>何から潰すか（重点管理）</small></h2></div>' + paretoHtml(R) + '</section>' +
     '<section class="card"><div class="hd"><h2>② 層別マトリクス図　<small>どこに偏っているか</small></h2></div>' + matrixHtml(R) + '</section>' +
     '<section class="card"><div class="hd"><h2>③ 推移と管理図　<small>ふだんと違う月はいつか</small></h2></div>' + trendHtml(R) + '</section>' +
@@ -1421,6 +1461,9 @@ document.addEventListener('click', function (e) {
     if (ks.length === 1) setF(ks[0], vs[0]); else { var on = ks.every(function (k, i) { return S.F[k] === vs[i]; }); ks.forEach(function (k, i) { if (on) delete S.F[k]; else S.F[k] = vs[i]; }); S.listN = 50; render(); }
     return;
   }
+  var ph = t.closest('#dlgPhoto'); if (ph && !t.closest('[data-zn]')) { ph.close(); return; }   // 写真（か周り）をタップで閉じる
+  var go = t.closest('[data-go]'); if (go) { var el = $(go.dataset.go); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); return; }
+  var fm = t.closest('[data-fmore]'); if (fm) { if (fm.dataset.fmore === 'stuck') S.stuckAll = !S.stuckAll; else S.repAll = !S.repAll; $('focussec').innerHTML = '<div class="hd"><h2>🚨 いま手を打つ件　<small>いまの状況の🔴と🔁の中身</small></h2></div>' + focusHtml(filtered()); return; }
   var hb = t.closest('[data-hot]'); if (hb) { S.hot = hb.dataset.hot; $('hotsec').innerHTML = '<div class="hd"><h2>🔥 先週の不具合　<small>旬な不具合（絞り込みに関係なく全データから）</small></h2></div>' + hotHtml(); hydrate($('hotsec')); return; }
   var z = t.closest('[data-zoom]'); if (z && z.classList.contains('ld')) { S.zl = Array.prototype.filter.call(z.parentNode.querySelectorAll('img.ld'), function (i) { return i.src; }).map(function (i) { return i.src; }); S.zi = S.zl.indexOf(z.src); showZoom(0); $('dlgPhoto').showModal(); return; }
   var d1 = t.closest('[data-del]'); if (d1) { d1.style.display = 'none'; d1.parentNode.querySelector('.delask').style.display = ''; var dk = $('delKey'); if (dk) dk.focus(); return; }
