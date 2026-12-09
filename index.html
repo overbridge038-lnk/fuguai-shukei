@@ -98,6 +98,17 @@ label.fld{display:block;margin:8px 0;font-size:13px}label.fld input{width:100%;m
 #dlgPhoto .zn{position:absolute;top:50%;transform:translateY(-50%);font-size:34px;padding:18px 16px;background:rgba(255,255,255,.18);color:#fff;border:none;border-radius:10px;cursor:pointer}#dlgPhoto .zn.l{left:10px;right:auto}#dlgPhoto .zn.r{right:10px}
 #phNo{position:absolute;left:12px;top:12px;color:#fff;background:rgba(0,0,0,.55);padding:3px 12px;border-radius:8px;font-size:15px}
 #phHint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.55);padding:4px 14px;border-radius:999px;font-size:14px;pointer-events:none}
+
+/* 詳細：文字を画面に合わせて最大に */
+#dlgDetail .dh h3{font-size:clamp(18px,1.6vw,26px)}#dlgDetail .dh button{font-size:34px}
+#dlgDetail .db{font-size:clamp(18px,1.7vw,28px)}
+#dlgDetail .dmain h3{font-size:clamp(26px,2.6vw,42px);margin-bottom:8px}
+#dlgDetail .dmain p{font-size:clamp(18px,1.7vw,28px)}#dlgDetail .dmain .m4t{font-size:.8em;padding:3px 10px}#dlgDetail .dmain .dot{width:.8em;height:.8em}
+#dlgDetail .det th{width:8em;font-size:clamp(16px,1.5vw,24px);padding:.55em .7em}
+#dlgDetail .det td{font-size:clamp(18px,1.7vw,28px);padding:.5em .7em;line-height:1.55}
+#dlgDetail .dpics h4{font-size:clamp(16px,1.4vw,22px)}#dlgDetail .delbox .btn{font-size:16px}
+#dlgDetail .dpics.none{flex:0 0 200px;font-size:15px}
+#dlgDetail .dmain ul{font-size:clamp(16px,1.4vw,22px)}
 @media print{body{background:#fff;padding:0}.filters,header .hbtn,.qb,.ctl select,details,#toast{display:none}.card{box-shadow:none;border:1px solid #e2e8f0;break-inside:avoid}}
 @media(max-width:700px){body{padding:8px}.card{padding:12px}.hl{width:80px}}
 </style>
@@ -191,7 +202,7 @@ var CONFIG = {
     ['調査中・未特定', /調査中|詳細|回答待ち|仕入先調査|製造調査/]
   ],
   // 対策の文面 → 進み具合（目安）
-  PENDING_RE: /^[\s（(]*(調査中|検討中|要因特定|要因調査|要検討|回答待ち|現品届き次第|発生区特定後|調査後|現在協議中|回答内容を踏まえ|調査結果を基|作業確認を実施予定|製造調査|仕入先調査|製造：調査中|製造：検討中|業務部立案中|立案中|対策状況確認前)/,
+  PENDING_RE: /^[\s（(]*(調査中|確認中|検討中|要因特定|要因調査|要検討|回答待ち|現品届き次第|発生区特定後|調査後|現在協議中|回答内容を踏まえ|調査結果を基|作業確認を実施予定|製造調査|仕入先調査|製造：調査中|製造：検討中|業務部立案中|立案中|対策状況確認前)/,
   TEMP_RE: /暫定|[（(](案|提案|検討|要検討)[）)]|提案|トライ|試行|検討します|（案）/
 };
 
@@ -672,7 +683,7 @@ function catsOf(text, rules) {
 function oneState(t) {
   t = (t || '').trim();
   if (!t || t === '―' || t === '-') return 0;
-  if (CONFIG.PENDING_RE.test(t) || (t.length <= 14 && /検討|調査|立案|待ち/.test(t))) return 0;
+  if (CONFIG.PENDING_RE.test(t) || (t.length <= 14 && /検討|調査|確認中|立案|待ち|未定/.test(t))) return 0;
   if (CONFIG.TEMP_RE.test(t)) return 1;
   return 2;
 }
@@ -699,7 +710,7 @@ return {
  * ============================================================ */
 (function () {
 'use strict';
-var VER = 'ver2026-12-09a';
+var VER = 'ver2026-12-09b';
 var C = FG.CONFIG;
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
